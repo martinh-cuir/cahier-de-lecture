@@ -462,6 +462,15 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 .link .ico{width:18px;height:18px;margin-right:.35rem}
 .icon-btn svg{width:22px;height:22px}
 .icon-btn.armed{background:rgba(228,138,116,.18);color:var(--danger);border-color:var(--danger)}
+
+.idea-form{display:grid;gap:10px;margin-top:8px}
+.idea-form textarea{min-height:9rem;font-size:1.0625rem}
+.idea-body{margin-top:4px}
+.idea-body .idea-dev{white-space:normal}
+.idea-meta{margin:0;color:var(--ink-soft);font-size:var(--s-sm)}
+.idea-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px}
+.idea-row .link{display:inline-flex;align-items:center;min-height:44px}
+.cover-wait{display:flex;align-items:center;gap:.6rem}
 </style>
 </head>
 <body>
@@ -535,7 +544,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 
       <section class="set-card" aria-labelledby="set-ai-title">
         <h2 id="set-ai-title">Votre IA</h2>
-        <p class="help">L'IA établit l'idée maîtresse, lit les photos de pages et croise les thèmes. Choisissez celle que vous utilisez, avec votre propre clé d'API : elle reste dans ce téléphone et n'est envoyée qu'au service choisi.</p>
+        <p class="help">L'IA sert seulement à lire les pages que vous photographiez : elle en recopie le texte pour vos citations. Elle est facultative ; sans elle, vous recopiez à la main. Choisissez celle que vous utilisez, avec votre propre clé d'API : elle reste dans ce téléphone et n'est envoyée qu'au service choisi.</p>
         <fieldset class="seg" id="ai-providers">
           <legend class="sr">Service d'IA</legend>
           <label class="opt"><input type="radio" name="provider" id="pv-anthropic" value="anthropic"><span>Claude</span></label>
@@ -649,6 +658,8 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 
 <input type="file" id="photo-camera" class="sr" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 <input type="file" id="photo-gallery" class="sr" accept="image/*" tabindex="-1" aria-hidden="true">
+<input type="file" id="cover-camera" class="sr" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<input type="file" id="cover-file" class="sr" accept="image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="restore-input" class="sr" accept=".json,application/json" tabindex="-1" aria-hidden="true">
 
 <!-- ======================= FENÊTRE LIVRE ======================= -->
@@ -783,7 +794,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 
 /* ---------- utilitaires ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -870,9 +881,105 @@ function coverHTML(id, b, size) {
   const tail = size === "md" && readParts(b) ? '<span class="tail"></span>' : "";
   const inner = size === "xs" ? '<span class="cover-band"></span>'
     : `<span><span class="cover-band"></span><span class="cover-title">${esc(b.title)}</span></span><span class="cover-author">${esc(lastName(b.author))}</span>`;
-  const url = b.cover && b.cover.url;
+  const url = coverSrc(id, b);
   const img = url ? `<img class="cover-img cover-${size}" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : "";
   return `<span class="cover-wrap" aria-hidden="true">${tail}${img}<span class="cover cover-${size}${url ? " fallback" : ""}" style="--cv:${cvVar(id, b)}">${inner}</span></span>`;
+}
+/* L'idée maîtresse est un texte libre. Les anciennes synthèses de l'IA deviennent ce texte, modifiable. */
+function synthToText(s) {
+  if (!s || typeof s !== "object") return "";
+  const t = v => typeof v === "string" ? v.trim() : "";
+  const out = [t(s.phrase), t(s.developpement)];
+  const pts = Array.isArray(s.points) ? s.points.map(t).filter(Boolean) : [];
+  if (pts.length) out.push(pts.map(x => "– " + x).join("\n"));
+  if (t(s.aCreuser)) out.push("À creuser : " + t(s.aCreuser));
+  return out.filter(Boolean).join("\n\n");
+}
+function themeResultToText(r) {
+  if (!r || typeof r !== "object") return "";
+  const t = v => typeof v === "string" ? v.trim() : "";
+  const list = (h, a) => Array.isArray(a) && a.length ? h + "\n" + a.map(x => "– " + t(x)).filter(x => x.length > 2).join("\n") : "";
+  const out = [t(r.these), t(r.synthese), list("Convergences :", r.convergences), list("Tensions et différences :", r.divergences)];
+  for (const c of (Array.isArray(r.citations) ? r.citations : [])) if (c && c.text) out.push(`« ${t(c.text)} » (${t(c.title)}${c.page ? `, p. ${t(c.page)}` : ""})`);
+  if (t(r.question)) out.push("Pour prolonger : " + t(r.question));
+  return out.filter(Boolean).join("\n\n");
+}
+const ideaOf = b => (typeof b.idea === "string" ? b.idea : synthToText(b.synthesis)).trim();
+const parasOf = text => String(text || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+const ideaLead = b => parasOf(ideaOf(b))[0] || "";
+const brs = x => esc(x).replace(/\n/g, "<br>");
+const themeText = t => { const d = S.themeDocs.get(t); return d ? (typeof d.text === "string" ? d.text : themeResultToText(d.result)).trim() : ""; };
+
+/* ---------- couvertures ajoutées : photo du livre ou image du téléphone ---------- */
+const hasCover = b => !!(b && b.cover && (b.cover.url || b.cover.local));
+function coverSrc(id, b) {
+  if (!b || !b.cover) return "";
+  if (!b.cover.local) return b.cover.url || "";
+  if (S.coverUrls.has(id)) return S.coverUrls.get(id);
+  const data = S.coverData.get(id);
+  if (!data) return "";
+  try {
+    const [head, b64] = data.split(","), bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg" }));
+    S.coverUrls.set(id, url);
+    return url;
+  } catch (_) { return ""; }
+}
+function dropCoverUrl(id) { const u = S.coverUrls.get(id); if (u) { URL.revokeObjectURL(u); S.coverUrls.delete(id); } }
+const coverDocId = id => "cover-" + id;
+const COVER_DATA_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+// Centre l'image et la rogne au format d'une couverture (2 sur 3), en JPEG d'environ 50 Ko.
+async function makeCoverImage(file) {
+  let src = null, close = () => {};
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); close = () => src.close && src.close(); }
+  catch (_) {
+    src = await new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("image")); }; im.src = u; });
+  }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  if (!w || !h) throw new Error("image");
+  const R = 2 / 3;
+  let sw = w, sh = h;
+  if (w / h > R) sw = Math.round(h * R); else sh = Math.round(w / R);
+  const sx = Math.round((w - sw) / 2), sy = Math.round((h - sh) / 2);
+  const W = Math.min(480, sw), H = Math.round(W / R);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+  close();
+  const data = c.toDataURL("image/jpeg", 0.82);
+  if (!COVER_DATA_OK.test(data)) throw new Error("image");
+  return data;
+}
+async function onCoverChosen(input, source) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  const id = S.current, b = S.books.get(id);
+  if (!file || !b) return;
+  closeActions();
+  toast("Préparation de la couverture…");
+  let data;
+  try { data = await makeCoverImage(file); }
+  catch (_) { toast("Cette image n'a pas pu être lue. Essayez une photo au format JPEG ou PNG."); return; }
+  const okImg = await saveDoc(coverDocId(id), { kind: "cover", book: id, data });
+  if (!okImg) return;
+  const cur = S.books.get(id); if (!cur) return;
+  const old = cur.cover && cur.cover.url;
+  const nb = clone(cur); nb.cover = { local: true, source };
+  if (await saveBook(id, nb)) { toast("Couverture enregistrée."); if (old) forgetCover(old); }
+}
+async function dropLocalCover(id) {
+  S.coverData.delete(id); dropCoverUrl(id);
+  try { await idbDel("docs", coverDocId(id)); } catch (_) {}
+}
+function openCoverMenu() {
+  const b = S.books.get(S.current); if (!b) return;
+  openActions([`<h2 class="sheet-title">Couverture</h2>`,
+    `<label class="sheet-item" for="cover-camera" role="button" tabindex="0"><span>Photographier le livre<span class="sub">La photo est cadrée toute seule au format couverture</span></span></label>`,
+    `<label class="sheet-item" for="cover-file" role="button" tabindex="0"><span>Choisir une image<span class="sub">Dans vos photos ou vos fichiers, par exemple une image téléchargée</span></span></label>`,
+    sheetItem("cover-search", "Chercher en ligne", "Google Livres et Open Library, avec le titre, l'auteur et l'ISBN"),
+    hasCover(b) ? sheetItem("cover-remove", "Retirer la couverture", "Revenir à la reliure dessinée", "danger") : "",
+    sheetItem("close-actions", "Fermer", "", "muted")].join(""));
 }
 const normIsbn = v => String(v || "").replace(/[^0-9Xx]/g, "").toUpperCase().slice(0, 13);
 function spineHTML(id, b) {
@@ -913,9 +1020,9 @@ const S = {
   view: "home", current: null, themeOpen: null, backTo: null, homeScroll: 0,
   status: "all", query: "", sort: LS.get("cahier.sort") || "recent", tab: "quotes", ideaOpen: false,
   composer: null, bookEdit: null, dateTouched: false,
-  synth: null, synthMsg: null, tsynth: null, tsynthMsg: null,
   ocr: null, ocrCtl: null, lastSel: "", thumbUrl: null, photoFor: null, restore: null,
-  layout: LS.get("cahier.layout") === "shelf" ? "shelf" : "cards", coverCands: [], lastView: null, lastFocus: null
+  layout: LS.get("cahier.layout") === "shelf" ? "shelf" : "cards", coverCands: [], lastView: null, lastFocus: null,
+  ideaEdit: null, themeEdit: null, coverData: new Map(), coverUrls: new Map()
 };
 if (!SORTS[S.sort]) S.sort = "recent";
 
@@ -988,8 +1095,11 @@ async function boot() {
       if (!v) continue;
       if (v.kind === "book") S.books.set(rec.id, v);
       else if (v.kind === "theme" && v.theme) S.themeDocs.set(v.theme, v);
+      else if (v.kind === "cover" && v.book && typeof v.data === "string") S.coverData.set(v.book, v.data);
     }
     S.jobs = (await idbAll("jobs")).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    for (const j of S.jobs.filter(x => x.type !== "ocr")) await dropJob(j.id);
+    await migrateIdeas();
   } catch (_) { S.storageError = true; }
   S.ready = !S.storageError;
   renderAll();
@@ -1007,12 +1117,30 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.installEvt = e; renderAll(); });
 window.addEventListener("appinstalled", () => { S.installEvt = null; toast("Application installée."); renderAll(); });
 
+/* Les idées maîtresses et thèmes croisés rédigés par l'IA deviennent du texte libre, modifiable. */
+async function migrateIdeas() {
+  const writes = [];
+  for (const [id, b] of S.books) {
+    if (typeof b.idea === "string" && !b.synthesis) continue;
+    const nb = clone(b);
+    if (typeof nb.idea !== "string") { nb.idea = synthToText(b.synthesis); nb.ideaAt = (b.synthesis && b.synthesis.at) || ""; }
+    delete nb.synthesis;
+    writes.push({ id, data: nb });
+  }
+  for (const [t, d] of S.themeDocs) {
+    if (typeof d.text === "string" && !d.result) continue;
+    writes.push({ id: themeDocId(t), data: { kind: "theme", theme: t, text: typeof d.text === "string" ? d.text : themeResultToText(d.result), at: d.at || "", updatedAt: d.updatedAt || "" } });
+  }
+  if (writes.length) await saveMany(writes);
+}
+
 /* ---------- écriture ---------- */
 async function saveDoc(id, data, keepStamp) {
   if (S.storageError) { toast("Le stockage du téléphone n'est pas accessible."); return false; }
   if (!keepStamp || !data.updatedAt) data.updatedAt = new Date().toISOString();
   if (data.kind === "book") S.books.set(id, data);
   else if (data.kind === "theme") S.themeDocs.set(data.theme, data);
+  else if (data.kind === "cover") { S.coverData.set(data.book, data.data); dropCoverUrl(data.book); }
   renderAll();
   try { await idbPut("docs", { id, data }); return true; }
   catch (e) {
@@ -1030,6 +1158,7 @@ async function saveMany(writes) {
     if (!w.data.updatedAt) w.data.updatedAt = now;
     if (w.data.kind === "book") S.books.set(w.id, w.data);
     else if (w.data.kind === "theme") S.themeDocs.set(w.data.theme, w.data);
+    else if (w.data.kind === "cover") { S.coverData.set(w.data.book, w.data.data); dropCoverUrl(w.data.book); }
   }
   renderAll();
   try { await idbWrite("docs", st => { for (const w of writes) st.put({ id: w.id, data: w.data }); }); return writes.length; }
@@ -1042,7 +1171,6 @@ function sig(b) {
   const len = [...q, ...n, ...s].reduce((t, x) => t + (x.text || "").length + (x.comment || "").length + (x.label || "").length, 0);
   return `${q.length}.${n.length}.${s.length}.${len}`;
 }
-const isStale = b => !!(b.synthesis && b.synthesis.basis && b.synthesis.basis.sig !== sig(b));
 function nextCote(type, exceptId) {
   const p = (TYPES[type] || TYPES.autre).prefix;
   let max = 0;
@@ -1071,12 +1199,11 @@ function booksWithTheme(t) {
   return [...S.books].filter(([, b]) => (b.themes || []).includes(t)).map(([id, b]) => ({ id, b }))
     .sort((x, y) => String(x.b.title || "").localeCompare(String(y.b.title || ""), "fr", { sensitivity: "base" }));
 }
-const themeSig = t => booksWithTheme(t).map(({ id, b }) => `${id}:${sig(b)}:${(b.synthesis && b.synthesis.at) || ""}`).sort().join("|");
 function visibleBooks() {
   const q = norm(S.query);
   return [...S.books].map(([id, b]) => ({ id, b }))
     .filter(({ b }) => S.status === "all" || b.status === S.status)
-    .filter(({ b }) => !q || norm([b.title, b.author, b.synthesis && b.synthesis.phrase, (b.themes || []).join(" "), readLong(b), pubLabel(b.published)].join(" ")).includes(q))
+    .filter(({ b }) => !q || norm([b.title, b.author, ideaOf(b), (b.themes || []).join(" "), readLong(b), pubLabel(b.published)].join(" ")).includes(q))
     .sort(SORTS[S.sort] || SORTS.recent);
 }
 function countsShort(q, n, s) {
@@ -1094,21 +1221,19 @@ const jobsFor = (type, key) => S.jobs.filter(j => j.type === type && (type === "
 
 /* ---------- rendu : cahier ---------- */
 function cardHTML(id, b) {
-  const syn = b.synthesis;
-  const idea = syn && syn.phrase
-    ? `<p class="fiche-idea">${esc(syn.phrase)}</p>`
-    : `<p class="fiche-idea muted">${jobsFor("synth", id).length ? "Idée maîtresse en attente du réseau." : "Idée maîtresse à établir."}</p>`;
+  const lead = ideaLead(b);
+  const idea = lead ? `<p class="fiche-idea">${esc(lead)}</p>` : `<p class="fiche-idea muted">Idée maîtresse à écrire.</p>`;
   const th = b.themes || [];
   const chips = th.slice(0, 2).map(t => `<li><button class="chip" data-theme-open="${esc(t)}" aria-label="Voir le thème : ${esc(t)}">${esc(t)}</button></li>`).join("")
     + (th.length > 2 ? `<li><span class="chip">+${th.length - 2}</span></li>` : "");
   const rib = ribbonHTML(b);
   const inbox = (b.inbox || []).length + jobsFor("ocr", id).length;
-  const hasCover = !!(b.cover && b.cover.url);
-  return `<article class="fiche${rib ? " has-ribbon" : ""}${hasCover ? " has-cover" : ""}">
-    ${hasCover ? `<div class="fiche-cover">${coverHTML(id, b, "sm")}</div>` : spineHTML(id, b)}
+  const withCover = !!coverSrc(id, b);
+  return `<article class="fiche${rib ? " has-ribbon" : ""}${withCover ? " has-cover" : ""}">
+    ${withCover ? `<div class="fiche-cover">${coverHTML(id, b, "sm")}</div>` : spineHTML(id, b)}
     <div class="fiche-body">
       ${rib}
-      <div class="fiche-head">${statusPill(b)}${isStale(b) ? '<span class="stale">à revoir</span>' : ""}${inbox ? `<span class="stale">${plural(inbox, "page")} à trier</span>` : ""}</div>
+      <div class="fiche-head">${statusPill(b)}${inbox ? `<span class="stale">${plural(inbox, "page")} à trier</span>` : ""}</div>
       <h2 class="fiche-title"><button class="stretch" data-open="${esc(id)}">${esc(b.title)}</button></h2>
       <p class="fiche-author">${authorHTML(b)}</p>
       ${idea}
@@ -1183,7 +1308,7 @@ function welcomeHTML() {
       <li><strong>Ajouter un premier livre</strong><span class="help">Un titre suffit pour commencer à noter citations et idées.</span><button class="btn primary small" data-act="add">${ICON.plus}Ajouter un livre</button></li>
       <li><strong>${installed ? "Application installée" : "Installer l'application"}</strong><span class="help">${esc(installHelp())}</span>${S.installEvt && !installed ? '<button class="btn ghost small" data-act="install">Installer</button>' : ""}</li>
       <li class="optional"><strong>Reprendre un cahier existant</strong><span class="help">Une sauvegarde faite dans le Cahier de Claude ou sur un autre téléphone, Android ou iPhone.</span><label class="btn ghost small" for="restore-input" role="button" tabindex="0">Importer une sauvegarde</label></li>
-      <li class="optional"><strong>Plus tard, activer une IA</strong><span class="help">Claude, ChatGPT, Gemini ou Mistral, avec votre propre clé : l'idée maîtresse de chaque livre, la lecture des photos de pages et les thèmes croisés.</span><button class="btn ghost small" data-act="settings">${curKey() ? `${esc(AI())} · Réglages` : "Choisir une IA"}</button></li>
+      <li class="optional"><strong>Plus tard, lire vos photos de pages</strong><span class="help">Avec Claude, ChatGPT, Gemini ou Mistral et votre propre clé, l'IA recopie le texte d'une page photographiée pour en faire une citation. Facultatif.</span><button class="btn ghost small" data-act="settings">${curKey() ? `${esc(AI())} · Réglages` : "Choisir une IA"}</button></li>
     </ol>
   </div>`;
 }
@@ -1224,57 +1349,61 @@ function renderHome() {
 }
 
 /* ---------- rendu : fiche ---------- */
-function ideaMoreHTML(b) {
-  const s = b.synthesis, t = TYPES[b.type] || TYPES.autre;
-  const themes = b.themes || [];
-  const kw = (s.motsCles || []).map(k => themes.includes(k)
-    ? `<span class="chip done">${esc(k)} · ajouté</span>`
-    : `<button class="chip add" data-kw="${esc(k)}">+ ${esc(k)}</button>`).join(" ");
-  const basis = s.basis || {};
-  const partLabel = { aucune: "aucune", faible: "faible", importante: "importante" }[s.part] || "faible";
-  return `
-    ${s.developpement ? `<p class="idea-dev">${esc(s.developpement)}</p>` : ""}
-    ${(s.points || []).length ? `<h3 class="label">${esc(t.points)}</h3><ul class="points">${s.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-    ${s.citationCle ? `<figure class="key-quote"><blockquote><span class="hl">${esc(s.citationCle)}</span></blockquote><figcaption class="label">Citation clé, tirée de vos relevés</figcaption></figure>` : ""}
-    ${s.aCreuser ? `<p class="dig"><span class="label">À creuser</span>${esc(s.aCreuser)}</p>` : ""}
-    ${kw ? `<div class="kw"><span class="label">Thèmes proposés</span><div class="chips">${kw}</div></div>` : ""}
-    ${s.anneeParution != null && b.published == null ? `<div class="kw"><span class="label">Première parution proposée</span><div class="chips"><button class="chip add" data-act="accept-pub">+ ${esc(pubLabel(s.anneeParution))}</button></div></div>` : ""}
-    ${s.anneeParution != null && b.published != null && +s.anneeParution !== +b.published ? `<p class="caution">${esc(byName(s))} situe la première parution en ${esc(pubLabel(s.anneeParution))} ; vous avez noté ${esc(pubLabel(b.published))}. <button class="link" data-act="accept-pub">Retenir ${esc(pubLabel(s.anneeParution))}</button></p>` : ""}
-    ${s.ouvrageConnu === false ? `<p class="caution">${esc(byName(s))} ne connaît pas cet ouvrage avec certitude : cette synthèse repose uniquement sur votre matière.</p>` : ""}
-    <p class="prov">Établie par ${esc(byLabel(s))} le ${esc(fmtDate(s.at))} à partir de ${plural(basis.quotes || 0, "citation")}, ${plural(basis.notes || 0, "note")} et ${plural(basis.sources || 0, "source externe", "sources externes")}. Part de connaissance générale : ${esc(partLabel)}.</p>`;
-}
 function renderIdea(b) {
-  const s = b.synthesis, has = !!(s && s.phrase);
-  const busy = !!(S.synth && S.synth.id === S.current);
-  const queued = jobsFor("synth", S.current).length > 0;
-  const stale = isStale(b);
-  const total = (b.quotes || []).length + (b.notes || []).length + (b.sources || []).length;
-  let html = `<div class="idea-top"><span class="label">Idée maîtresse</span>${stale ? '<span class="stale">nouvelle matière depuis la synthèse</span>' : ""}</div>`;
-  if (has) {
-    html += `<p class="idea-sentence">${esc(s.phrase)}</p><div class="idea-more"${S.ideaOpen ? "" : " hidden"}>${ideaMoreHTML(b)}</div>`;
+  const id = S.current, box = $("#d-idea");
+  const editing = S.ideaEdit === id;
+  if (editing && box.dataset.editFor === id && box.querySelector("#idea-text")) return; // ne pas effacer la saisie en cours
+  box.dataset.editFor = editing ? id : "";
+  const text = ideaOf(b);
+  let html = `<div class="idea-top"><span class="label">Idée maîtresse</span></div>`;
+  if (editing) {
+    const d = draftGet(id, "idea");
+    const val = d && typeof d.text === "string" ? d.text : text;
+    html += `<form class="idea-form" id="idea-form">
+      <label class="sr" for="idea-text">Idée maîtresse</label>
+      <textarea id="idea-text" rows="6" placeholder="Écrivez ou collez ici l'idée maîtresse du livre, avec vos mots.">${esc(val)}</textarea>
+      <div class="idea-row"><button class="btn primary small" type="submit">Enregistrer</button><button class="btn ghost small" type="button" data-act="idea-cancel">Annuler</button>${d ? '<p class="idea-meta">Brouillon repris</p>' : ""}</div>
+    </form>`;
+  } else if (text) {
+    const ps = parasOf(text);
+    html += `<div class="idea-body"><p class="idea-sentence">${brs(ps[0])}</p>${ps.length > 1 ? `<div class="idea-more"${S.ideaOpen ? "" : " hidden"}>${ps.slice(1).map(x => `<p class="idea-dev">${brs(x)}</p>`).join("")}</div>` : ""}</div>
+      <div class="idea-row">${ps.length > 1 ? `<button class="link" data-act="idea-toggle" aria-expanded="${S.ideaOpen}">${S.ideaOpen ? "Replier" : "Lire la suite"}</button>` : ""}<button class="link" data-act="idea-edit">${ICON.pencil}Modifier</button>${b.ideaAt ? `<p class="idea-meta">Notée le ${esc(fmtDate(b.ideaAt))}</p>` : ""}</div>`;
   } else {
-    html += `<p class="idea-empty">${!curKey()
-      ? (total ? "Votre matière s'accumule. Activez une IA quand vous voulez : elle en tirera l'idée maîtresse du livre." : "Notez d'abord citations et idées avec la barre du bas. L'idée maîtresse viendra quand vous activerez une IA.")
-      : total
-      ? `Votre matière est prête. ${esc(AI())} part de vos citations et de vos notes, puis complète avec sa connaissance de l'ouvrage.`
-      : `Ajoutez quelques citations ou notes avec la barre du bas, ou demandez l'idée maîtresse dès maintenant : ${esc(AI())} partira de sa connaissance de l'ouvrage.`}</p>`;
+    html += `<p class="idea-empty">Notez ici, avec vos mots, l'idée qui reste du livre une fois refermé. Vous pouvez aussi la coller depuis un autre document.</p>
+      <div class="idea-row"><button class="btn primary small" data-act="idea-edit">Écrire l'idée maîtresse</button></div>`;
   }
-  let actions = "";
-  if (has) actions += `<button class="link" data-act="idea-toggle" aria-expanded="${S.ideaOpen}">${S.ideaOpen ? "Replier la synthèse" : "Lire la synthèse complète"}</button>`;
-  if (!curKey() && !busy && !queued) {
-    if (!has) actions += `<button class="btn ghost small" data-act="settings">Activer une IA</button>`;
-  } else if (!queued && (!has || stale || S.ideaOpen || busy)) {
-    actions += `<button class="btn ${has ? "ghost small" : "primary"}" data-act="synth"${(S.synth || !S.ready) ? " disabled" : ""}>${busy ? "Synthèse en cours…" : has ? "Mettre à jour" : "Établir l'idée maîtresse"}</button>`;
+  box.innerHTML = html;
+  if (editing) {
+    const ta = $("#idea-text");
+    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, window.innerHeight * 0.7) + "px"; };
+    ta.addEventListener("input", () => { draftSet(id, "idea", { text: ta.value }); grow(); });
+    grow();
   }
-  if (busy) actions += `<button class="btn ghost small" data-act="synth-stop">Arrêter</button>`;
-  let st = "";
-  if (busy) st = `<span class="pulse" aria-hidden="true"></span>${esc(AI())} lit vos citations, vos notes et vos sources. Comptez de dix secondes à une minute.`;
-  else if (queued) st = "En attente du réseau : la synthèse partira dès le retour de la connexion.";
-  else if (S.synthMsg && S.synthMsg.id === S.current) st = esc(S.synthMsg.text) + (S.synthMsg.settings ? ' <button class="link" data-act="settings">Ouvrir les réglages</button>' : "");
-  else if (!curKey() && S.ready && !has) st = "L'idée maîtresse s'établit avec l'IA de votre choix : Claude, ChatGPT, Gemini ou Mistral.";
-  html += `<div class="synth-row">${actions}<p class="synth-status" role="status" aria-live="polite">${st}</p></div>`;
-  $("#d-idea").innerHTML = html;
 }
+function startIdeaEdit() {
+  S.ideaEdit = S.current; renderBook();
+  const ta = $("#idea-text");
+  if (ta) { try { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (_) {} ta.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+function cancelIdeaEdit() { const id = S.current; draftDel(id, "idea"); S.ideaEdit = null; renderBook(); }
+document.addEventListener("submit", e => {
+  if (e.target.id === "idea-form") {
+    e.preventDefault();
+    const id = S.current, b = S.books.get(id), ta = $("#idea-text");
+    if (!b || !ta) return;
+    const nb = clone(b); nb.idea = ta.value.trim().slice(0, 20000); nb.ideaAt = nb.idea ? new Date().toISOString() : ""; delete nb.synthesis;
+    S.ideaEdit = null; S.ideaOpen = false;
+    saveBook(id, nb).then(ok => { if (ok) { draftDel(id, "idea"); toast(nb.idea ? "Idée maîtresse enregistrée." : "Idée maîtresse effacée."); } else { S.ideaEdit = id; renderBook(); } });
+  } else if (e.target.id === "theme-form") {
+    e.preventDefault();
+    const t = S.themeOpen, ta = $("#theme-text");
+    if (!t || !ta) return;
+    const text = ta.value.trim().slice(0, 40000);
+    S.themeEdit = null;
+    saveDoc(themeDocId(t), { kind: "theme", theme: t, text, at: new Date().toISOString() })
+      .then(ok => { if (ok) { LS.del("cahier.draft.theme." + t); toast(text ? "Synthèse du thème enregistrée." : "Synthèse du thème effacée."); } });
+  }
+});
 function renderInbox(id, b) {
   const box = $("#d-inbox");
   const items = b.inbox || [], waiting = jobsFor("ocr", id).length;
@@ -1323,7 +1452,7 @@ function renderBook() {
       <div class="garde-band" style="--cv:${cvVar(id, b)}"></div>
       ${ribbonHTML(b)}
       <div class="garde-cover">${coverHTML(id, b, "lg")}</div>
-      ${b.cover && b.cover.url ? "" : `<button class="link garde-cover-link" data-act="cover">${ICON.image}Trouver la couverture</button>`}
+      ${coverSrc(id, b) ? "" : `<button class="link garde-cover-link" data-act="cover">${ICON.image}Ajouter une couverture</button>`}
       <p class="garde-cote">${esc(b.cote || "")} · ${esc(t.label)}</p>
       <h1 class="garde-title">${esc(b.title)}</h1>
       <div class="fleuron" aria-hidden="true"><span>❦</span></div>
@@ -1354,66 +1483,61 @@ function renderThemes() {
   const box = $("#themes-list");
   if (!S.ready) { box.innerHTML = ""; return; }
   if (!themes.length) {
-    box.innerHTML = `<div class="empty"><h2>Pas encore de thème</h2><p>Ajoutez des thèmes à vos fiches, dans le champ Thèmes ou parmi ceux que l'IA propose après une synthèse. Les livres qui partagent un thème se retrouvent ici, prêts à dialoguer.</p></div>`;
+    box.innerHTML = `<div class="empty"><h2>Pas encore de thème</h2><p>Ajoutez des thèmes à vos fiches, dans le champ Thèmes (menu ⋯ d'une fiche, Modifier la fiche). Les livres qui partagent un thème se retrouvent ici, et vous pouvez noter ce qu'ils disent ensemble.</p></div>`;
     return;
   }
   box.innerHTML = `<ul class="theme-list">${themes.map(([t, n]) => {
     const entries = booksWithTheme(t);
-    const doc = S.themeDocs.get(t);
-    const crossed = doc && doc.result;
-    const stale = crossed && doc.basis && doc.basis.sig !== themeSig(t);
+    const crossed = !!themeText(t);
     const shelf = entries.slice(0, 7).map(({ id, b }) => `<i style="--cv:${cvVar(id, b)};height:${22 + hashStr(id) % 12}px"></i>`).join("");
     return `<li><button class="theme-row" data-theme-open="${esc(t)}">
       <span class="theme-name">${esc(t)}</span>
       <span class="mini-shelf" aria-hidden="true">${shelf}</span>
-      <span class="theme-sub"><span>${plural(n, "livre")}</span>${crossed ? (stale ? '<span class="stale">à revoir</span>' : '<span class="pill en-cours">croisé</span>') : ""}${jobsFor("theme", t).length ? '<span class="stale">en attente</span>' : ""}</span>
+      <span class="theme-sub"><span>${plural(n, "livre")}</span>${crossed ? '<span class="pill en-cours">synthèse</span>' : ""}</span>
     </button></li>`;
   }).join("")}</ul>`;
 }
 function renderTheme() {
   const t = S.themeOpen, entries = t ? booksWithTheme(t) : [];
   if (!entries.length) { if (S.ready) { S.view = "themes"; renderAll(); } return; }
-  const doc = S.themeDocs.get(t);
-  const r = doc && doc.result;
-  const stale = !!(r && doc.basis && doc.basis.sig !== themeSig(t));
-  const busy = !!(S.tsynth && S.tsynth.theme === t);
-  const queued = jobsFor("theme", t).length > 0;
-  const paras = s => String(s || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p class="idea-dev">${esc(p)}</p>`).join("");
-  const cites = r ? (r.citations || []).filter(c => S.books.has(c.bookId)) : [];
-  let synth = `<div class="idea-top"><span class="label">Ce que vos lectures en disent</span>${stale ? '<span class="stale">fiches modifiées depuis</span>' : ""}</div>`;
-  if (r) {
-    synth += `<p class="idea-sentence">${esc(r.these)}</p>
-      <div class="idea-more">
-        ${paras(r.synthese)}
-        ${(r.convergences || []).length ? `<h3 class="label">Convergences</h3><ul class="points">${r.convergences.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-        ${(r.divergences || []).length ? `<h3 class="label">Tensions et différences</h3><ul class="points">${r.divergences.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-        ${cites.length ? `<h3 class="label">Citations qui se répondent</h3>${cites.map(c => `<figure class="key-quote"><blockquote><span class="hl">${esc(c.text)}</span></blockquote><figcaption><button class="link" data-open="${esc(c.bookId)}">${esc(c.title)}${c.page ? `, p. ${esc(cleanPage(c.page))}` : ""}</button></figcaption></figure>`).join("")}` : ""}
-        ${r.question ? `<p class="dig"><span class="label">Pour prolonger</span>${esc(r.question)}</p>` : ""}
-        <p class="prov">Établie par ${esc(byLabel(doc))} le ${esc(fmtDate(doc.at))} à partir de ${plural((doc.basis && doc.basis.ids || []).length, "ouvrage")}.</p>
-      </div>`;
+  const text = themeText(t), editing = S.themeEdit === t;
+  const tb = $("#theme-body");
+  if (editing && tb.dataset.editFor === t && tb.querySelector("#theme-text")) return;
+  tb.dataset.editFor = editing ? t : "";
+  let synth = `<div class="idea-top"><span class="label">Ce que vos lectures en disent</span></div>`;
+  if (editing) {
+    let d = null; try { d = LS.get("cahier.draft.theme." + t); } catch (_) {}
+    synth += `<form class="idea-form" id="theme-form">
+      <label class="sr" for="theme-text">Ce que vos lectures en disent</label>
+      <textarea id="theme-text" rows="7" placeholder="Ce que ces livres partagent, ce qui les oppose, les citations qui se répondent…">${esc(d != null ? d : text)}</textarea>
+      <div class="idea-row"><button class="btn primary small" type="submit">Enregistrer</button><button class="btn ghost small" type="button" data-act="theme-cancel">Annuler</button></div>
+    </form>`;
+  } else if (text) {
+    const ps = parasOf(text);
+    synth += `<div class="idea-body"><p class="idea-sentence">${brs(ps[0])}</p>${ps.slice(1).map(x => `<p class="idea-dev">${brs(x)}</p>`).join("")}</div>
+      <div class="idea-row"><button class="link" data-act="theme-edit">${ICON.pencil}Modifier</button></div>`;
   } else {
     synth += `<p class="idea-empty">${entries.length < 2
-      ? "Ce thème ne réunit encore qu'un livre. Ajoutez-le à une autre fiche pour faire dialoguer vos lectures."
-      : `${curKey() ? esc(AI()) : "Une IA"} peut faire dialoguer ces ${entries.length} lectures : ce qu'elles partagent, ce qui les oppose, et les citations qui se répondent.`}</p>`;
+      ? "Ce thème ne réunit encore qu'un livre. Ajoutez-le à une autre fiche pour faire dialoguer vos lectures, ou notez déjà vos réflexions."
+      : `Notez ce que ces ${entries.length} lectures partagent, ce qui les oppose, et les citations qui se répondent.`}</p>
+      <div class="idea-row"><button class="btn ${entries.length < 2 ? "ghost" : "primary"} small" data-act="theme-edit">Écrire la synthèse du thème</button></div>`;
   }
-  let actions = "";
-  if (entries.length >= 2 && !curKey() && !busy && !queued) { if (!r) actions += `<button class="btn ghost small" data-act="settings">Activer une IA</button>`; }
-  else if (entries.length >= 2 && !queued) actions += `<button class="btn ${r ? "ghost small" : "primary"}" data-act="tsynth"${(S.tsynth || !S.ready) ? " disabled" : ""}>${busy ? "Synthèse en cours…" : r ? "Mettre à jour" : "Faire dialoguer ces lectures"}</button>`;
-  if (busy) actions += `<button class="btn ghost small" data-act="tsynth-stop">Arrêter</button>`;
-  let st = "";
-  if (busy) st = `<span class="pulse" aria-hidden="true"></span>${esc(AI())} croise vos fiches. Comptez de vingt secondes à une minute.`;
-  else if (queued) st = "En attente du réseau : la synthèse croisée partira dès le retour de la connexion.";
-  else if (S.tsynthMsg && S.tsynthMsg.theme === t) st = esc(S.tsynthMsg.text) + (S.tsynthMsg.settings ? ' <button class="link" data-act="settings">Ouvrir les réglages</button>' : "");
-  else if (!curKey() && entries.length >= 2 && !r) st = "Une IA de votre choix peut croiser ces lectures.";
-  synth += `<div class="synth-row">${actions}<p class="synth-status" role="status" aria-live="polite">${st}</p></div>`;
   $("#theme-body").innerHTML = `
     <header class="theme-head"><p class="label">Thème</p><h1 class="d-title">${esc(t)}</h1><p class="tally">${plural(entries.length, "livre")}</p></header>
     <section class="idea">${synth}</section>
     <p class="label section-label">Les livres de ce thème</p>
-    <ul class="tb-list">${entries.map(({ id, b }) => `<li><button class="tb-row" data-open="${esc(id)}">${coverHTML(id, b, "xs")}<span class="tb-info"><span class="tb-title">${esc(b.title)}</span><span class="tb-author">${authorHTML(b)}</span>${b.synthesis && b.synthesis.phrase ? `<span class="tb-idea">${esc(b.synthesis.phrase)}</span>` : `<span class="tb-idea muted">Idée maîtresse à établir</span>`}</span></button></li>`).join("")}</ul>`;
+    <ul class="tb-list">${entries.map(({ id, b }) => `<li><button class="tb-row" data-open="${esc(id)}">${coverHTML(id, b, "xs")}<span class="tb-info"><span class="tb-title">${esc(b.title)}</span><span class="tb-author">${authorHTML(b)}</span>${ideaLead(b) ? `<span class="tb-idea">${esc(ideaLead(b))}</span>` : `<span class="tb-idea muted">Idée maîtresse à écrire</span>`}</span></button></li>`).join("")}</ul>`;
 }
 
 /* ---------- rendu : réglages ---------- */
+function wireThemeEditor() {
+  const ta = $("#theme-text"), t = S.themeOpen;
+  if (!ta || ta.dataset.wired) return;
+  ta.dataset.wired = "1";
+  const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, window.innerHeight * 0.7) + "px"; };
+  ta.addEventListener("input", () => { LS.set("cahier.draft.theme." + t, ta.value); grow(); });
+  grow();
+}
 function renderSettings() {
   const pv = S.ai.provider, P = PROVIDERS[pv];
   for (const r of document.querySelectorAll('input[name="provider"]')) r.checked = r.value === pv;
@@ -1432,9 +1556,9 @@ function renderSettings() {
   const info = list.find(m => m.id === cur);
   $("#model-help").textContent = !list.length ? "Enregistrez votre clé pour voir la liste des modèles disponibles."
     : info && info.vision === false ? "Ce modèle ne lit pas les images : choisissez-en un autre pour photographier des pages."
-    : `${plural(list.length, "modèle disponible", "modèles disponibles")} avec votre clé. Le modèle recommandé convient pour tout le cahier.`;
+    : `${plural(list.length, "modèle disponible", "modèles disponibles")} avec votre clé. Le modèle recommandé sait lire les photos de pages.`;
   $("#queue-status").textContent = S.jobs.length
-    ? `${plural(S.jobs.length, "demande")} en attente : ${[["synth", "idée maîtresse"], ["theme", "thème croisé"], ["ocr", "photo"]].map(([k, l]) => { const n = S.jobs.filter(j => j.type === k).length; return n ? `${n} ${l}${n > 1 ? "s" : ""}` : ""; }).filter(Boolean).join(", ")}.`
+    ? `${plural(S.jobs.length, "demande")} en attente : ${[["ocr", "photo"]].map(([k, l]) => { const n = S.jobs.filter(j => j.type === k).length; return n ? `${n} ${l}${n > 1 ? "s" : ""}` : ""; }).filter(Boolean).join(", ")}.`
     : "Aucune demande en attente.";
   $("#persist-status").textContent = S.persisted === true ? "Stockage protégé : le téléphone ne l'effacera pas pour libérer de la place."
     : S.persisted === false ? "Stockage non protégé : installez l'application pour que le téléphone ne l'efface pas en cas de manque de place." : "";
@@ -1465,7 +1589,7 @@ function renderAll() {
   $("#nav-add").disabled = !S.ready;
   if (v === "home") renderHome();
   else if (v === "themes") renderThemes();
-  else if (v === "theme") renderTheme();
+  else if (v === "theme") { renderTheme(); wireThemeEditor(); }
   else if (v === "settings") renderSettings();
   else renderBook();
 }
@@ -1483,7 +1607,7 @@ function openBook(id) {
   if (!S.books.has(id)) return;
   if (S.view !== "book") S.backTo = { view: S.view, theme: S.themeOpen, scroll: window.scrollY };
   if (S.view === "home") S.homeScroll = window.scrollY;
-  S.current = id; S.view = "book"; S.ideaOpen = false;
+  S.current = id; S.view = "book"; S.ideaOpen = false; S.ideaEdit = draftGet(id, "idea") ? id : null;
   renderAll();
   window.scrollTo(0, 0);
   try { $("#v-book .back").focus({ preventScroll: true }); } catch (_) {}
@@ -1609,7 +1733,7 @@ $("#book-form").addEventListener("submit", e => {
     saveBook(id, nb).then(ok => ok && toast("Fiche mise à jour."));
   } else {
     const id = newId();
-    const book = Object.assign({ kind: "book", cote: nextCote(type), createdAt: new Date().toISOString(), quotes: [], notes: [], sources: [], inbox: [], synthesis: null }, fields);
+    const book = Object.assign({ kind: "book", cote: nextCote(type), createdAt: new Date().toISOString(), quotes: [], notes: [], sources: [], inbox: [], idea: "" }, fields);
     closeBookForm();
     S.tab = "quotes";
     saveBook(id, book).then(ok => ok && toast("Livre ajouté. Notez vos premières citations avec la barre du bas."));
@@ -1932,9 +2056,7 @@ async function processQueue() {
   try {
     for (const job of [...S.jobs]) {
       let r;
-      if (job.type === "synth") r = await runSynth(job.bookId, true);
-      else if (job.type === "theme") r = await runThemeSynth(job.theme, true);
-      else if (job.type === "ocr") r = await runOcrJob(job);
+      if (job.type === "ocr") r = await runOcrJob(job);
       if (r === "offline" || r === "busy" || r === "nokey") break;
       await dropJob(job.id);
       renderAll();
@@ -1942,205 +2064,6 @@ async function processQueue() {
   } finally {
     S.queueRunning = false;
     renderAll();
-  }
-}
-
-/* ---------- synthèse d'un livre ---------- */
-function buildPrompt(b) {
-  const t = b.type;
-  const goal = t === "essai"
-    ? "C'est un essai : l'idée maîtresse est la thèse centrale de l'auteur et l'argument principal qui la porte. Les points clés sont les arguments ou les étapes du raisonnement."
-    : t === "litterature"
-      ? "C'est une œuvre littéraire : l'idée maîtresse est le sens de l'œuvre, ce qu'elle donne à comprendre ou à éprouver. Les points clés sont ses thèmes et ses ressorts (situation, personnages, forme, ton)."
-      : "Le type d'ouvrage n'est pas précisé : choisis la lecture qui convient (thèse d'un essai ou sens d'une œuvre).";
-  const cap = (s, n) => (s || "").length > n ? s.slice(0, n) + " […]" : (s || "");
-  const quotes = (b.quotes || []).map((q, i) => `[C${i + 1}]${q.page ? ` (p. ${q.page})` : ""} « ${cap(q.text, 3000)} »${q.comment ? `\n   Commentaire du lecteur : ${cap(q.comment, 1500)}` : ""}`).join("\n");
-  const notes = (b.notes || []).map((n, i) => `[N${i + 1}]${n.page ? ` (p. ${n.page})` : ""} ${cap(n.text, 4000)}`).join("\n");
-  const sources = (b.sources || []).map((s, i) => `[S${i + 1}] ${s.label || "Source"}${s.url ? ` (${s.url})` : ""}\n${cap(s.text, 8000)}`).join("\n\n");
-  const spoil = b.status !== "lu" && t !== "essai" ? "\nLe lecteur n'a pas fini ce livre : ne révèle pas la fin ni les retournements qu'il n'a pas encore lus." : "";
-  return `Tu aides un lecteur à tenir son cahier de lecture. À partir de la matière ci-dessous, établis l'idée maîtresse de l'ouvrage.
-
-OUVRAGE
-Titre : ${b.title}
-Auteur : ${b.author || "non renseigné"}
-Première parution : ${pubLabel(b.published) || "non renseignée"}
-Type : ${(TYPES[t] || TYPES.autre).label}
-Avancement : ${STATUS[b.status] || "non précisé"}
-Thèmes notés par le lecteur : ${(b.themes || []).join(", ") || "aucun"}
-
-CITATIONS RELEVÉES PAR LE LECTEUR
-${quotes || "(aucune)"}
-
-NOTES DU LECTEUR
-${notes || "(aucune)"}
-
-SOURCES EXTERNES COLLÉES PAR LE LECTEUR
-${sources || "(aucune)"}
-
-CONSIGNES
-${goal}${spoil}
-1. Appuie-toi d'abord sur les citations et les notes du lecteur : c'est ce qu'il a retenu. Puis sur les sources externes qu'il a collées. Complète avec ta connaissance générale de l'ouvrage seulement si tu le connais avec certitude.
-2. Si tu ne connais pas cet ouvrage, ou pas assez pour en être sûr, indique "ouvrageConnu": false et n'invente rien : appuie-toi uniquement sur la matière fournie. S'il n'y a presque aucune matière, dis-le dans le développement.
-3. N'invente aucune citation. "citationCle" reprend mot pour mot l'une des citations du lecteur, sans guillemets, ou reste une chaîne vide.
-4. Si les notes du lecteur s'écartent de la lecture courante de l'ouvrage, signale-le avec tact dans "aCreuser", sans trancher à sa place.
-5. Écris en français, en phrases complètes et claires, sans jargon inutile.
-6. "anneeParution" est l'année de première publication de l'œuvre originale (ni une traduction, ni une réédition), en nombre entier, négatif avant J.-C. Donne-la seulement si tu en es certain ; sinon mets null.
-
-Réponds uniquement par un objet JSON de cette forme :
-{"phrase":"l'idée maîtresse en une seule phrase de 35 mots au plus","developpement":"2 à 4 phrases qui expliquent l'idée et la façon dont l'ouvrage la construit","points":["3 à 5 points clés, une phrase courte chacun"],"citationCle":"une citation du lecteur, mot pour mot, ou une chaîne vide","motsCles":["3 à 5 thèmes courts, en minuscules"],"aCreuser":"une question ou une piste que la lecture laisse ouverte, en une phrase","ouvrageConnu":true,"partConnaissanceGenerale":"aucune, faible ou importante","anneeParution":"l'année en nombre entier (par exemple 1940), ou null"}`;
-}
-function validateSynth(r, b) {
-  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-  const str = v => typeof v === "string" ? v.trim() : "";
-  const arr = v => Array.isArray(v) ? v.map(str).filter(Boolean) : [];
-  const phrase = str(r.phrase);
-  if (!phrase) return null;
-  let key = str(r.citationCle).replace(/^[«"“\s]+|[»"”\s]+$/g, "");
-  if (key) { const k = squash(key); if (!k || !(b.quotes || []).some(q => squash(q.text).includes(k))) key = ""; }
-  const partRaw = norm(str(r.partConnaissanceGenerale));
-  const part = ["aucune", "faible", "importante"].includes(partRaw) ? partRaw : "faible";
-  const yr = parsePub(typeof r.anneeParution === "number" ? String(Math.trunc(r.anneeParution)) : str(r.anneeParution)).val;
-  return {
-    anneeParution: r.ouvrageConnu !== false ? yr : null,
-    phrase, developpement: str(r.developpement),
-    points: arr(r.points).slice(0, 6),
-    citationCle: key,
-    motsCles: [...new Set(arr(r.motsCles).map(s => s.toLowerCase().slice(0, 40)))].slice(0, 6),
-    aCreuser: str(r.aCreuser),
-    ouvrageConnu: r.ouvrageConnu !== false,
-    part, at: new Date().toISOString(),
-    basis: { quotes: (b.quotes || []).length, notes: (b.notes || []).length, sources: (b.sources || []).length, sig: sig(b) }
-  };
-}
-async function runSynth(id, fromQueue) {
-  const b = S.books.get(id);
-  if (!b) return "gone";
-  if (S.synth) return "busy";
-  if (!curKey()) { if (!fromQueue) { S.synthMsg = { id, text: ERR.no_key, settings: true }; renderAll(); } return "nokey"; }
-  if (!navigator.onLine) {
-    if (!fromQueue) { await enqueue({ type: "synth", bookId: id }); toast(ERR.offline); }
-    return "offline";
-  }
-  const ctl = new AbortController();
-  S.synth = { id, ctl }; S.synthMsg = null; renderAll();
-  try {
-    const r = await askAI(buildPrompt(b), { signal: ctl.signal, maxTokens: 2500 });
-    const syn = validateSynth(r, b);
-    if (!syn) throw { code: "invalid_json" };
-    syn.by = { provider: S.ai.provider, model: curModel() };
-    const cur = S.books.get(id);
-    if (cur) {
-      const nb = clone(cur); nb.synthesis = syn;
-      S.synth = null;
-      if (S.current === id) S.ideaOpen = true;
-      await saveBook(id, nb);
-      toast(fromQueue ? `Idée maîtresse établie pour « ${cur.title} ».` : "Idée maîtresse établie.");
-    }
-    return "ok";
-  } catch (e) {
-    if (e && e.code === "offline") {
-      if (!fromQueue) { await enqueue({ type: "synth", bookId: id }); toast(ERR.offline); }
-      return "offline";
-    }
-    S.synthMsg = { id, text: errText(e), settings: needsSettings(e) };
-    if (fromQueue && e.code !== "cancelled") toast(`Idée maîtresse de « ${b.title} » : ${errText(e)}`);
-    return needsSettings(e) ? "nokey" : "error";
-  } finally {
-    S.synth = null;
-    renderAll();
-    if (!fromQueue && S.jobs.length) setTimeout(processQueue, 800);
-  }
-}
-function addKeyword(k) {
-  const b = S.books.get(S.current); if (!b) return;
-  const nb = clone(b); nb.themes = nb.themes || [];
-  if (!nb.themes.includes(k)) nb.themes.push(k);
-  saveBook(S.current, nb).then(ok => ok && toast(`Thème « ${k} » ajouté.`));
-}
-
-/* ---------- thèmes croisés ---------- */
-function themePrompt(theme, entries) {
-  const refs = new Map();
-  const cap = (s, n) => (s || "").length > n ? s.slice(0, n) + " […]" : (s || "");
-  const blocks = entries.slice(0, 12).map(({ id, b }, i) => {
-    const L = `L${i + 1}`, s = b.synthesis;
-    const qs = (b.quotes || []).slice(-8).map((q, j) => {
-      const ref = `${L}-C${j + 1}`;
-      refs.set(ref, { bookId: id, title: b.title, text: q.text, page: q.page || "" });
-      return `  [${ref}]${q.page ? ` (p. ${q.page})` : ""} « ${cap(q.text, 600)} »${q.comment ? ` · commentaire : ${cap(q.comment, 300)}` : ""}`;
-    }).join("\n");
-    const ns = (b.notes || []).slice(-6).map(n => `  - ${cap(n.text, 500)}`).join("\n");
-    return `[${L}] ${b.title}${b.author ? `, ${b.author}` : ""}${pubLabel(b.published) ? ` (${pubLabel(b.published)})` : ""} · ${(TYPES[b.type] || TYPES.autre).label} · ${STATUS[b.status] || ""}
-Idée maîtresse : ${s && s.phrase ? s.phrase + (s.developpement ? " " + cap(s.developpement, 800) : "") : "pas encore établie"}
-Citations relevées :
-${qs || "  (aucune)"}
-Notes du lecteur :
-${ns || "  (aucune)"}`;
-  }).join("\n\n");
-  const prompt = `Tu aides un lecteur à faire dialoguer ses lectures autour d'un thème de son cahier : « ${theme} ».
-Voici les ouvrages de son cahier qui portent ce thème, avec ce qu'il en a retenu.
-
-${blocks}
-
-CONSIGNES
-1. Montre ce que ces ouvrages disent ensemble du thème : ce qu'ils partagent, ce qui les oppose ou les distingue, ce que l'un apporte que les autres n'ont pas.
-2. Appuie-toi d'abord sur les citations, les notes et les idées maîtresses du lecteur. Complète avec ta connaissance des ouvrages seulement si tu les connais avec certitude, sans rien inventer.
-3. Pour citer, n'écris pas les citations : donne seulement leurs références, par exemple "L1-C2". Choisis au plus quatre citations qui se répondent.
-4. Dans le texte, nomme les ouvrages par leur titre, jamais par leur référence.
-5. Écris en français, en phrases complètes et claires. Pour un roman que le lecteur n'a pas fini, ne révèle pas la fin.
-
-Réponds uniquement par un objet JSON de cette forme :
-{"these":"en une phrase de 40 mots au plus, ce que ces lectures disent ensemble du thème","synthese":"deux ou trois paragraphes séparés par une ligne vide","convergences":["2 à 4 points communs, une phrase chacun"],"divergences":["1 à 4 différences ou tensions, une phrase chacune"],"citations":["L1-C2","L2-C1"],"question":"une question ouverte pour prolonger la réflexion"}`;
-  return { prompt, refs };
-}
-function validateTheme(r, refs) {
-  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-  const clean = v => typeof v === "string" ? v.replace(/\s?\[L\d+(?:-C\d+)?\]/g, "").trim() : "";
-  const arr = v => Array.isArray(v) ? v.map(clean).filter(Boolean) : [];
-  const these = clean(r.these);
-  if (!these) return null;
-  const seen = new Set(), cites = [];
-  for (const c of (Array.isArray(r.citations) ? r.citations : [])) {
-    const key = String(c || "").replace(/[\[\]\s]/g, "").toUpperCase();
-    const q = refs.get(key);
-    if (q && !seen.has(key)) { seen.add(key); cites.push(q); }
-    if (cites.length >= 4) break;
-  }
-  return { these, synthese: clean(r.synthese), convergences: arr(r.convergences).slice(0, 5), divergences: arr(r.divergences).slice(0, 5), citations: cites, question: clean(r.question) };
-}
-async function runThemeSynth(t, fromQueue) {
-  const entries = t ? booksWithTheme(t) : [];
-  if (!t || entries.length < 2) return "gone";
-  if (S.tsynth) return "busy";
-  if (!curKey()) { if (!fromQueue) { S.tsynthMsg = { theme: t, text: ERR.no_key, settings: true }; renderAll(); } return "nokey"; }
-  if (!navigator.onLine) {
-    if (!fromQueue) { await enqueue({ type: "theme", theme: t }); toast(ERR.offline); }
-    return "offline";
-  }
-  const ctl = new AbortController();
-  S.tsynth = { theme: t, ctl }; S.tsynthMsg = null; renderAll();
-  try {
-    const { prompt, refs } = themePrompt(t, entries);
-    const r = await askAI(prompt, { signal: ctl.signal, maxTokens: 3500 });
-    const res = validateTheme(r, refs);
-    if (!res) throw { code: "invalid_json" };
-    const doc = { kind: "theme", theme: t, result: res, at: new Date().toISOString(), by: { provider: S.ai.provider, model: curModel() }, basis: { ids: entries.map(e => e.id), sig: themeSig(t) } };
-    S.tsynth = null;
-    await saveDoc(themeDocId(t), doc);
-    toast(fromQueue ? `Synthèse croisée établie pour « ${t} ».` : "Synthèse croisée établie.");
-    return "ok";
-  } catch (e) {
-    if (e && e.code === "offline") {
-      if (!fromQueue) { await enqueue({ type: "theme", theme: t }); toast(ERR.offline); }
-      return "offline";
-    }
-    S.tsynthMsg = { theme: t, text: errText(e), settings: needsSettings(e) };
-    if (fromQueue && e.code !== "cancelled") toast(`Thème « ${t} » : ${errText(e)}`);
-    return needsSettings(e) ? "nokey" : "error";
-  } finally {
-    S.tsynth = null;
-    renderAll();
-    if (!fromQueue && S.jobs.length) setTimeout(processQueue, 800);
   }
 }
 
@@ -2374,7 +2297,7 @@ async function openCoverPicker() {
   try { list = await searchCovers(b); } catch (_) { list = null; }
   if ($("#m-actions").hidden || S.current !== id) return;
   S.coverCands = list || [];
-  const remove = b.cover && b.cover.url ? sheetItem("cover-remove", "Retirer la couverture", "Revenir à la reliure dessinée", "danger") : "";
+  const remove = hasCover(b) ? sheetItem("cover-remove", "Retirer la couverture", "Revenir à la reliure dessinée", "danger") : "";
   const close = sheetItem("close-actions", "Fermer", "", "muted");
   if (!list) { openActions(`${title}<p class="sheet-text">La recherche n'a pas abouti. Vérifiez la connexion, puis réessayez.</p>${remove}${close}`); return; }
   openActions(`${title}${list.length
@@ -2385,6 +2308,7 @@ async function openCoverPicker() {
 function setCover(cover) {
   const b = S.books.get(S.current); if (!b) return;
   const old = b.cover && b.cover.url;
+  if (b.cover && b.cover.local) dropLocalCover(S.current);
   const nb = clone(b); nb.cover = cover;
   closeActions();
   saveBook(S.current, nb).then(ok => {
@@ -2436,24 +2360,19 @@ const wLabelled = (style, label, text) => `<w:p>${style ? `<w:pPr><w:pStyle w:va
 const W_PAGE_BREAK = `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
 
 function bookXml(b, single) {
-  const t = TYPES[b.type] || TYPES.autre, s = b.synthesis, x = [];
+  const t = TYPES[b.type] || TYPES.autre, x = [];
   x.push(wPara(single ? "Title" : "Heading1", b.title));
   if (b.author) x.push(wPara("Subtitle", b.author));
   const meta = [b.cote, t.label, pubLabel(b.published) ? `Première parution : ${pubLabel(b.published)}` : "", STATUS[b.status], readLong(b) ? `Lecture : ${readLong(b)}` : ""].filter(Boolean).join(" · ");
   x.push(wPara("Meta", meta));
   if ((b.themes || []).length) x.push(wPara("Meta", `Thèmes : ${b.themes.join(", ")}`));
   x.push(wPara("Heading2", "Idée maîtresse"));
-  if (s && s.phrase) {
-    x.push(wPara("Idea", s.phrase));
-    if (s.developpement) x.push(wPara(null, s.developpement));
-    if ((s.points || []).length) { x.push(wPara("Label", t.points)); for (const p of s.points) x.push(wPara("Bullet", "• " + p)); }
-    if (s.citationCle) { x.push(wPara("Label", "Citation clé")); x.push(wPara("Quote", s.citationCle)); }
-    if (s.aCreuser) x.push(wLabelled(null, "À creuser : ", s.aCreuser));
-    const bs = s.basis || {};
-    x.push(wPara("Meta", `Établie par ${byLabel(s)} le ${fmtDate(s.at)} à partir de ${plural(bs.quotes || 0, "citation")}, ${plural(bs.notes || 0, "note")} et ${plural(bs.sources || 0, "source externe", "sources externes")}.` +
-      (s.ouvrageConnu === false ? " Ouvrage inconnu de l'IA : synthèse fondée sur la seule matière du lecteur." : "")));
+  const ip = parasOf(ideaOf(b));
+  if (ip.length) {
+    x.push(wPara("Idea", ip[0]));
+    for (const para of ip.slice(1)) for (const line of para.split("\n")) x.push(wPara(/^[–•-] /.test(line) ? "Bullet" : null, line.replace(/^[–-] /, "•\u00a0")));
   } else {
-    x.push(wPara("Note", "Idée maîtresse pas encore établie."));
+    x.push(wPara("Note", "Idée maîtresse pas encore notée."));
   }
   const q = b.quotes || [], n = b.notes || [], src = b.sources || [];
   if (q.length) {
@@ -2484,12 +2403,9 @@ function bookXml(b, single) {
   return x.join("");
 }
 function themeXml(doc) {
-  const r = doc.result, x = [wPara("Heading2", doc.theme), wPara("Idea", r.these)];
-  for (const p of String(r.synthese || "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean)) x.push(wPara(null, p));
-  if ((r.convergences || []).length) { x.push(wPara("Label", "Convergences")); for (const c of r.convergences) x.push(wPara("Bullet", "• " + c)); }
-  if ((r.divergences || []).length) { x.push(wPara("Label", "Tensions et différences")); for (const c of r.divergences) x.push(wPara("Bullet", "• " + c)); }
-  for (const c of (r.citations || [])) { x.push(wPara("Quote", c.text)); x.push(wPara("QuoteMeta", `${c.title}${c.page ? `, p. ${cleanPage(c.page)}` : ""}`)); }
-  if (r.question) x.push(wLabelled(null, "Pour prolonger : ", r.question));
+  const ps = parasOf(themeText(doc.theme)), x = [wPara("Heading2", doc.theme)];
+  if (ps.length) x.push(wPara("Idea", ps[0]));
+  for (const para of ps.slice(1)) for (const line of para.split("\n")) x.push(wPara(/^[–•-] /.test(line) ? "Bullet" : null, line.replace(/^[–-] /, "•\u00a0")));
   return x.join("");
 }
 
@@ -2566,7 +2482,7 @@ function docxBlob(title, bodyXml) {
 }
 const byCote = (a, b) => String(a.cote || "").localeCompare(String(b.cote || ""), "fr");
 function crossedThemes() {
-  return [...S.themeDocs.values()].filter(t => t.result && booksWithTheme(t.theme).length).sort((a, b) => a.theme.localeCompare(b.theme, "fr"));
+  return [...S.themeDocs.values()].filter(t => themeText(t.theme) && booksWithTheme(t.theme).length).sort((a, b) => a.theme.localeCompare(b.theme, "fr"));
 }
 function bookDocx(b) {
   return docxBlob(`${b.title} · fiche de lecture`, bookXml(b, true) + wPara("Meta", `Fiche partagée depuis le Cahier de lecture, le ${fmtDate(new Date().toISOString())}.`));
@@ -2581,7 +2497,7 @@ function libraryDocx() {
   ];
   for (const b of books) {
     const head = `${b.cote || ""} · ${b.title}${b.author ? `, ${b.author}` : ""}${pubLabel(b.published) ? ` (${pubLabel(b.published)})` : ""}${readLong(b) ? `, lecture : ${readLong(b)}` : ""}`;
-    x.push(wLabelled("Bullet", "• " + head, b.synthesis && b.synthesis.phrase ? ` : ${b.synthesis.phrase}` : ""));
+    x.push(wLabelled("Bullet", "• " + head, ideaLead(b) ? ` : ${ideaLead(b)}` : ""));
   }
   for (const b of books) x.push(W_PAGE_BREAK, bookXml(b, false));
   const crossed = crossedThemes();
@@ -2625,13 +2541,8 @@ function toMarkdown() {
     out.push(`## ${b.title}${b.author ? ` · ${b.author}` : ""}`, ``);
     out.push(`\`${b.cote || ""}\` · ${t.label}${pubLabel(b.published) ? ` · Première parution : ${pubLabel(b.published)}` : ""} · ${STATUS[b.status] || ""}${readLong(b) ? ` · Lecture : ${readLong(b)}` : ""}`);
     if ((b.themes || []).length) out.push(``, `Thèmes : ${b.themes.join(", ")}`);
-    const s = b.synthesis;
-    if (s && s.phrase) {
-      out.push(``, `### Idée maîtresse`, ``, `**${s.phrase}**`);
-      if (s.developpement) out.push(``, s.developpement);
-      if ((s.points || []).length) out.push(``, `${t.points} :`, ``, ...s.points.map(p => `- ${p}`));
-      if (s.aCreuser) out.push(``, `À creuser : ${s.aCreuser}`);
-    }
+    const ip = parasOf(ideaOf(b));
+    if (ip.length) out.push(``, `### Idée maîtresse`, ``, `**${ip[0]}**`, ...ip.slice(1).flatMap(x => [``, x]));
     if ((b.quotes || []).length) {
       out.push(``, `### Citations`);
       for (const q of b.quotes) { out.push(``, ...String(q.text).split("\n").map(l => `> ${l}`)); if (q.page) out.push(`> (p. ${cleanPage(q.page)})`); if (q.comment) out.push(``, q.comment); }
@@ -2644,13 +2555,8 @@ function toMarkdown() {
   if (crossed.length) {
     out.push(`# Thèmes croisés`, ``);
     for (const d of crossed) {
-      const r = d.result;
-      out.push(`## ${d.theme}`, ``, `**${r.these}**`, ``, r.synthese || "");
-      if ((r.convergences || []).length) out.push(``, `Convergences :`, ``, ...r.convergences.map(c => `- ${c}`));
-      if ((r.divergences || []).length) out.push(``, `Tensions et différences :`, ``, ...r.divergences.map(c => `- ${c}`));
-      for (const c of (r.citations || [])) out.push(``, `> ${String(c.text).replace(/\n/g, " ")}`, `> (${c.title}${c.page ? `, p. ${cleanPage(c.page)}` : ""})`);
-      if (r.question) out.push(``, `Pour prolonger : ${r.question}`);
-      out.push(``);
+      const ps = parasOf(themeText(d.theme));
+      out.push(`## ${d.theme}`, ``, `**${ps[0]}**`, ...ps.slice(1).flatMap(x => [``, x]), ``);
     }
   }
   return out.join("\n");
@@ -2661,7 +2567,8 @@ function backupData() {
   return JSON.stringify({
     format: "cahier-de-lecture", version: 1, exportedAt: new Date().toISOString(),
     books: [...S.books].map(([id, b]) => Object.assign({ id }, b)),
-    themes: [...S.themeDocs.values()].map(t => Object.assign({ id: themeDocId(t.theme) }, t))
+    themes: [...S.themeDocs.values()].map(t => Object.assign({ id: themeDocId(t.theme) }, t)),
+    covers: [...S.coverData].filter(([id]) => S.books.has(id)).map(([book, data]) => ({ book, data }))
   }, null, 1);
 }
 function sanitizeBook(raw) {
@@ -2682,9 +2589,10 @@ function sanitizeBook(raw) {
     marked: (Array.isArray(x.marked) ? x.marked : []).slice(0, 20).map(m => ({ text: str(m && m.text, 20000), mark: str(m && m.mark, 60) })).filter(m => m.text)
   } : null).filter(x => x && (x.paras.length || x.marked.length));
   const pub = typeof raw.published === "number" && Number.isFinite(raw.published) ? Math.trunc(raw.published) : null;
-  const syn = raw.synthesis && typeof raw.synthesis === "object" && typeof raw.synthesis.phrase === "string" ? clone(raw.synthesis) : null;
+  const idea = (typeof raw.idea === "string" ? raw.idea : synthToText(raw.synthesis)).slice(0, 20000);
+  const ideaAt = typeof raw.idea === "string" ? str(raw.ideaAt, 40) : str(raw.synthesis && raw.synthesis.at, 40);
   return {
-    id: ID_OK.test(String(raw.id || "")) && !String(raw.id).startsWith("theme-") ? String(raw.id) : newId(),
+    id: ID_OK.test(String(raw.id || "")) && !/^(theme|cover)-/.test(String(raw.id)) ? String(raw.id) : newId(),
     book: {
       kind: "book", title,
       author: str(raw.author, 200), published: pub,
@@ -2697,17 +2605,21 @@ function sanitizeBook(raw) {
       quotes: items(raw.quotes, [["text", 20000], ["page", 20], ["comment", 5000]]),
       notes: items(raw.notes, [["text", 20000], ["page", 20]]),
       sources: items(raw.sources, [["label", 300], ["url", 1000], ["text", 20000]]),
-      inbox, synthesis: syn,
+      inbox, idea, ideaAt,
       isbn: normIsbn(raw.isbn),
-      cover: raw.cover && typeof raw.cover === "object" && /^https:\/\//.test(String(raw.cover.url || "")) ? { url: String(raw.cover.url).slice(0, 500), source: str(raw.cover.source, 40) } : null
+      cover: !raw.cover || typeof raw.cover !== "object" ? null
+        : raw.cover.local === true ? { local: true, source: str(raw.cover.source, 40) }
+        : /^https:\/\//.test(String(raw.cover.url || "")) ? { url: String(raw.cover.url).slice(0, 500), source: str(raw.cover.source, 40) } : null
     }
   };
 }
 function sanitizeTheme(raw) {
-  if (!raw || typeof raw !== "object" || typeof raw.theme !== "string" || !raw.result || typeof raw.result !== "object" || typeof raw.result.these !== "string") return null;
+  if (!raw || typeof raw !== "object" || typeof raw.theme !== "string") return null;
+  const text = (typeof raw.text === "string" ? raw.text : themeResultToText(raw.result)).slice(0, 40000);
+  if (!text.trim()) return null;
   const theme = parseThemes(raw.theme)[0];
   if (!theme) return null;
-  return { id: themeDocId(theme), doc: { kind: "theme", theme, result: clone(raw.result), at: typeof raw.at === "string" ? raw.at : "", basis: raw.basis && typeof raw.basis === "object" ? clone(raw.basis) : { ids: [], sig: "" }, updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "" } };
+  return { id: themeDocId(theme), doc: { kind: "theme", theme, text, at: typeof raw.at === "string" ? raw.at.slice(0, 40) : "", updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt.slice(0, 40) : "" } };
 }
 function parseBackup(text) {
   let j;
@@ -2727,6 +2639,12 @@ function parseBackup(text) {
     const cur = S.themeDocs.get(doc.theme);
     if (!cur || String(doc.updatedAt || "") > String(cur.updatedAt || "")) writes.push({ id, data: doc });
   }
+  const written = new Set(writes.map(w => w.id)), known = new Set(books.map(x => x.id));
+  for (const c of (Array.isArray(j.covers) ? j.covers : [])) {
+    if (!c || typeof c !== "object" || !known.has(String(c.book)) || typeof c.data !== "string" || c.data.length > 3000000 || !COVER_DATA_OK.test(c.data)) continue;
+    const bid = String(c.book);
+    if (written.has(bid) || !S.coverData.has(bid)) writes.push({ id: coverDocId(bid), data: { kind: "cover", book: bid, data: c.data } });
+  }
   return { exportedAt: j.exportedAt, total: books.length, nNew, nNewer, nSame, writes };
 }
 async function runRestore() {
@@ -2739,6 +2657,8 @@ async function runRestore() {
     ? `Import terminé : ${plural(n, "élément restauré", "éléments restaurés")}.`
     : "L'import a échoué. Vérifiez la place disponible sur le téléphone, puis recommencez.");
 }
+$("#cover-camera").addEventListener("change", e => onCoverChosen(e.target, "Photo"));
+$("#cover-file").addEventListener("change", e => onCoverChosen(e.target, "Image"));
 $("#restore-input").addEventListener("change", async e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = "";
@@ -2806,7 +2726,7 @@ function openActions(html) { $("#actions-box").innerHTML = html; openModal("#m-a
 function closeActions() { closeModal("#m-actions"); S.restore = null; }
 function homeMenu() {
   const it = [`<h2 class="sheet-title">Cahier de lecture</h2>`];
-  it.push(sheetItem("settings", "Réglages", curKey() ? `${AI()} · modèle, données, installation` : "Choisissez votre IA et ajoutez sa clé"));
+  it.push(sheetItem("settings", "Réglages", curKey() ? `${AI()} pour les photos · données, installation` : "IA pour les photos de pages, données, installation"));
   it.push(sheetItem("share-all", "Partager le cahier en Word", "Toutes les fiches, un sommaire et les thèmes croisés"));
   it.push(sheetItem("export", "Exporter en Markdown", "Texte simple, lisible partout"));
   it.push(sheetItem("backup", "Sauvegarder le cahier", "Un fichier .json à garder en lieu sûr"));
@@ -2820,7 +2740,7 @@ function bookMenu() {
   const b = S.books.get(S.current); if (!b) return;
   openActions([`<h2 class="sheet-title">${esc(b.title)}</h2>`,
     sheetItem("edit-book", "Modifier la fiche", "Titre, auteur, parution, ISBN, thèmes, signet"),
-    sheetItem("cover", "Couverture", b.cover && b.cover.url ? "Changer ou retirer la couverture" : "Chercher la couverture de votre édition"),
+    sheetItem("cover", "Couverture", hasCover(b) ? "Changer ou retirer la couverture" : "Photo du livre, image ou recherche en ligne"),
     sheetItem("share-book", "Partager la fiche en Word", "Idée maîtresse, citations, notes et sources"),
     sheetItem("del-book", "Supprimer ce livre", "Avec ses citations, notes et sources", "danger"),
     sheetItem("close-actions", "Fermer", "", "muted")].join(""));
@@ -2832,7 +2752,8 @@ async function deleteBook(id) {
     const cv = S.books.get(id) && S.books.get(id).cover;
     S.books.delete(id);
     if (cv && cv.url) forgetCover(cv.url);
-    for (const k of KINDS) draftDel(id, k);
+    if (cv && cv.local) await dropLocalCover(id);
+    for (const k of KINDS.concat("idea")) draftDel(id, k);
     for (const j of S.jobs.filter(x => x.bookId === id)) await dropJob(j.id);
     closeActions();
     const bt = S.backTo || { view: "home" };
@@ -2844,7 +2765,7 @@ async function deleteBook(id) {
   } catch (_) { toast("La suppression a échoué. Recommencez."); }
 }
 async function shareApp() {
-  const data = { title: "Cahier de lecture", text: "Mon cahier de lecture sur téléphone : citations, notes, photos de pages et l'idée maîtresse de chaque livre par l'IA de votre choix (Claude, ChatGPT, Gemini ou Mistral). Fonctionne hors ligne, sur Android et iPhone. Chacun a son propre cahier, privé.", url: APP_URL };
+  const data = { title: "Cahier de lecture", text: "Mon cahier de lecture sur téléphone : citations, notes, idée maîtresse et couverture de chaque livre, et lecture des photos de pages par l'IA de votre choix si on le souhaite. Fonctionne hors ligne, sur Android et iPhone. Chacun a son propre cahier, privé.", url: APP_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Lien copié : collez-le dans un message."); }
   catch (_) { toast(`Lien de l'application : ${APP_URL}`); }
@@ -2916,7 +2837,6 @@ document.addEventListener("click", e => {
   if (el.dataset.tab) { S.tab = el.dataset.tab; renderBook(); return; }
   if (el.dataset.edit) { const [k, id] = el.dataset.edit.split(":"); openComposer(k, S.current, id); return; }
   if (el.dataset.del) { const [k, id] = el.dataset.del.split(":"); armOrRun(el, () => deleteItem(k, id)); return; }
-  if (el.dataset.kw) { addKeyword(el.dataset.kw); return; }
   if (el.dataset.inbox) { openInbox(el.dataset.inbox); return; }
   if (el.dataset.layout) { S.layout = el.dataset.layout === "shelf" ? "shelf" : "cards"; LS.set("cahier.layout", S.layout); renderHome(); return; }
   if (el.dataset.coverPick !== undefined) { const c = S.coverCands[+el.dataset.coverPick]; if (c) setCover({ url: c.url, source: c.source }); return; }
@@ -2939,10 +2859,16 @@ document.addEventListener("click", e => {
     case "close-actions": closeActions(); break;
     case "edit-book": closeActions(); if (S.current) openBookForm(S.current); break;
     case "idea-toggle": S.ideaOpen = !S.ideaOpen; renderBook(); break;
-    case "synth": runSynth(S.current, false); break;
-    case "synth-stop": if (S.synth) S.synth.ctl.abort(); break;
-    case "tsynth": runThemeSynth(S.themeOpen, false); break;
-    case "tsynth-stop": if (S.tsynth) S.tsynth.ctl.abort(); break;
+    case "idea-edit": startIdeaEdit(); break;
+    case "idea-cancel": cancelIdeaEdit(); break;
+    case "theme-edit": {
+      S.themeEdit = S.themeOpen; renderTheme(); wireThemeEditor();
+      const ta = $("#theme-text");
+      if (ta) { try { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (_) {} ta.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      break;
+    }
+    case "theme-cancel": LS.del("cahier.draft.theme." + S.themeOpen); S.themeEdit = null; renderTheme(); break;
+    case "cover-search": closeActions(); openCoverPicker(); break;
     case "photo-stop": if (S.ocrCtl) S.ocrCtl.abort(); break;
     case "photo-close": closePhoto(); break;
     case "inbox-drop-current": {
@@ -2954,13 +2880,6 @@ document.addEventListener("click", e => {
       if (S.lastSel) useOcrText(S.lastSel, null);
       else setPhotoStatus("Sélectionnez d'abord une phrase dans le texte transcrit, en maintenant le doigt dessus.");
       break;
-    case "accept-pub": {
-      const b = S.books.get(S.current);
-      if (!b || !b.synthesis || b.synthesis.anneeParution == null) break;
-      const nb = clone(b); nb.published = b.synthesis.anneeParution;
-      saveBook(S.current, nb).then(ok => ok && toast("Année de première parution enregistrée."));
-      break;
-    }
     case "share-all": closeActions(); saveFile(`Cahier de lecture - ${todayISO()}.docx`, libraryDocx, "share"); break;
     case "share-book": {
       const b = S.books.get(S.current);
@@ -2977,7 +2896,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "install": closeActions(); install(); break;
-    case "cover": closeActions(); openCoverPicker(); break;
+    case "cover": closeActions(); openCoverMenu(); break;
     case "cover-remove": setCover(null); break;
     case "share-app": closeActions(); shareApp(); break;
     case "key-save": saveKey(); break;

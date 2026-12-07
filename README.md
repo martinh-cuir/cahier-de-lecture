@@ -1,11 +1,12 @@
 # Cahier de lecture
 
 Application de lecture pour téléphone, **Android comme iPhone**, installable depuis le navigateur et utilisable hors ligne.
-Pour chaque livre : citations (recopiées ou photographiées), notes, sources, signet de lecture,
-et une **idée maîtresse** établie par l'IA de votre choix : **Claude, ChatGPT, Gemini ou Mistral**. Les livres qui partagent un thème peuvent
-**dialoguer** dans une synthèse croisée.
+Pour chaque livre : citations (recopiées ou photographiées), notes, sources, signet de lecture, couverture,
+et une **idée maîtresse** que vous écrivez vous-même, ou collez depuis un autre document.
+Les livres qui partagent un thème se retrouvent ensemble, avec votre propre synthèse du thème.
 
-L'IA est facultative : on peut tenir son cahier sans clé et l'activer plus tard.
+L'IA de votre choix (**Claude, ChatGPT, Gemini ou Mistral**) est facultative : elle sert seulement
+à lire les pages que vous photographiez, pour en faire des citations.
 L'interface s'inspire d'une salle de lecture de bibliothèque universitaire (noyer, cuir, laiton),
 avec deux vues de l'accueil, **Fiches** et **Rayonnage**, et une page de garde pour chaque livre.
 
@@ -41,9 +42,19 @@ Pour donner une copie de vos fiches à quelqu'un, envoyez-lui une sauvegarde ou 
 
 L'import ajoute les fiches nouvelles et remplace seulement les fiches plus anciennes que la sauvegarde. Il n'efface rien.
 
-## Choisir votre IA
+## Idée maîtresse et thèmes
 
-L'idée maîtresse, la lecture des photos de pages et les thèmes croisés passent par l'IA de votre choix.
+Sur la fiche d'un livre, touchez **Écrire l'idée maîtresse** (ou **Modifier**), écrivez ou collez votre texte,
+puis **Enregistrer**. Le premier paragraphe s'affiche en grande citation et sur la carte de l'accueil.
+Ce que vous tapez est gardé en brouillon : rien n'est perdu si l'application se ferme.
+De même, chaque thème a un champ **Ce que vos lectures en disent**.
+
+Les idées maîtresses et thèmes croisés rédigés par l'IA dans les versions précédentes sont conservés
+et deviennent du texte modifiable.
+
+## Choisir votre IA (facultatif)
+
+Seule la lecture des photos de pages passe par l'IA de votre choix.
 Chaque personne utilise sa propre clé d'API, gardée dans son téléphone.
 
 | IA | Où créer la clé |
@@ -56,25 +67,29 @@ Chaque personne utilise sa propre clé d'API, gardée dans son téléphone.
 1. Dans l'application : bouton **Réglages** (la roue dentée en haut de l'accueil), rubrique **Votre IA**.
 2. Choisissez le service, collez la clé, puis touchez **Enregistrer et vérifier**.
 3. L'application lit la liste des modèles disponibles avec votre clé et en recommande un.
-   Vous pouvez en choisir un autre ; pour photographier des pages, il doit savoir lire les images.
+   Vous pouvez en choisir un autre, à condition qu'il sache lire les images.
 
 L'usage des API est facturé à la demande par chaque service, en dehors des abonnements grand public
 (Claude, ChatGPT Plus…). Google et Mistral proposent en général un usage gratuit limité.
-Vous pouvez changer d'IA à tout moment : chaque fiche indique quelle IA a établi sa synthèse.
+Vous pouvez changer d'IA à tout moment.
 
 ## Couvertures
 
-Sur la fiche d'un livre, **Trouver la couverture** (ou menu **⋯**, **Couverture**) cherche l'image
-sur **Google Livres** et **Open Library**. Touchez celle de votre édition ; l'ISBN, facultatif dans la fiche,
-rend la recherche plus précise. Sans couverture choisie, le livre garde sa reliure dessinée.
+Sur la fiche d'un livre, **Ajouter une couverture** (ou menu **⋯**, **Couverture**) propose trois façons :
 
-La recherche envoie à ces deux services le titre, le nom de l'auteur et l'ISBN, rien d'autre.
-Les couvertures choisies sont gardées dans le téléphone pour rester visibles hors ligne.
+- **Photographier le livre** : la photo est cadrée toute seule au format couverture.
+- **Choisir une image** : dans vos photos ou vos fichiers, par exemple une image téléchargée sur internet.
+- **Chercher en ligne** sur **Google Livres** et **Open Library**. L'ISBN, facultatif dans la fiche,
+  rend la recherche plus précise. Cette recherche envoie à ces deux services le titre, le nom de l'auteur
+  et l'ISBN, rien d'autre.
+
+Sans couverture, le livre garde sa reliure dessinée. Les couvertures restent visibles hors ligne,
+et les photos et images ajoutées partent dans la sauvegarde du cahier (environ 50 Ko chacune).
 
 ## Hors ligne
 
 - Tout ce que vous écrivez est enregistré dans le téléphone, avec ou sans réseau.
-- Une demande à l'IA faite sans réseau (idée maîtresse, thème croisé, photo de page) est mise en attente.
+- Une photo de page prise sans réseau est mise en attente.
   Elle part automatiquement au retour de la connexion.
 - Une page photographiée hors ligne apparaît ensuite dans la fiche, rubrique **Pages photographiées à trier**.
 
@@ -106,7 +121,7 @@ branche `main`, dossier `/ (root)`. L'adresse apparaît en haut de la page au bo
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'application entière : interface, stockage, appels à l'IA choisie, exports Word et Markdown |
+| `index.html` | L'application entière : interface, stockage, lecture des photos par l'IA choisie, exports Word et Markdown |
 | `sw.js` | Garde l'application dans le téléphone pour l'ouvrir sans réseau |
 | `manifest.webmanifest` | Nom, couleurs et icônes de l'application installée |
 | `icons/` | Icônes de l'écran d'accueil |
