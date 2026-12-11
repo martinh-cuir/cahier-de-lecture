@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cahier de lecture</title>
-<meta name="description" content="Vos lectures, citations et notes, avec l'idée maîtresse de chaque livre établie par l'IA de votre choix. Fonctionne hors ligne.">
+<meta name="description" content="Vos lectures, citations et notes, avec l'idée maîtresse de chaque livre. Dictée, couvertures, fonctionne hors ligne.">
 <meta name="theme-color" content="#160F0B">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -104,8 +104,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass);outline-o
 .notice{margin:0 0 16px;padding:12px 14px;border-radius:var(--r);background:var(--warn-tint);color:var(--ink);font-size:var(--s-sm)}
 .notice p{margin:0;max-width:62ch}
 .ask{font-family:ui-monospace,"Courier New",monospace;font-size:.8rem;background:var(--paper-deep);padding:.65rem .75rem;border-radius:4px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;margin:0;border:1px solid var(--gild-soft)}
-.queue-note{margin:6px 0 0;font-family:var(--f-sc);font-size:var(--s-xs);letter-spacing:.04em;color:var(--warn)}
-.queue-note:empty{display:none}
 
 .current{margin:0 0 20px;padding:16px;background:linear-gradient(180deg,rgba(52,36,26,.9),rgba(43,29,21,.95));border-radius:8px;display:grid;gap:14px;max-width:640px;box-shadow:inset 0 0 0 1px var(--gild), inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--gild-soft), var(--shadow)}
 .current-card{display:flex;gap:16px;align-items:flex-start;min-width:0}
@@ -287,10 +285,6 @@ blockquote{margin:0;font-family:var(--f-read);font-size:1.125rem;line-height:1.6
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brass)}
 .tab .n{font-weight:500;margin-left:.35em;font-variant-numeric:tabular-nums}
 .panel-actions{padding:14px 0 2px}
-.research{margin:16px 0 0;padding:6px 14px;border:1px solid var(--gild);border-radius:var(--r);font-size:var(--s-sm)}
-.research summary{cursor:pointer;font-weight:700;color:var(--brass);min-height:44px;display:flex;align-items:center}
-.research-body{display:grid;gap:8px;padding:2px 0 10px}
-.research-body p{margin:0}
 
 .items{list-style:none;margin:0;padding:0}
 .item{padding:16px 0 8px;border-bottom:1px solid var(--gild-soft);display:grid;gap:6px;min-width:0}
@@ -305,11 +299,6 @@ blockquote{margin:0;font-family:var(--f-read);font-size:1.125rem;line-height:1.6
 details.excerpt summary{cursor:pointer;font-size:var(--s-sm);color:var(--brass);font-weight:700;min-height:40px;display:flex;align-items:center}
 details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 .none{color:var(--ink-soft);font-size:var(--s-sm);padding:16px 0;margin:0}
-.inbox{margin-top:18px;padding:10px 14px;border:1px dashed var(--warn);border-radius:6px;display:grid;gap:4px}
-.inbox ul{list-style:none;margin:0;padding:0;display:grid}
-.inbox li{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;border-bottom:1px solid var(--gild-soft)}
-.inbox li:last-child{border-bottom:0}
-.inbox .meta{font-family:var(--f-sc);font-size:var(--s-xs);color:var(--ink-soft)}
 
 /* ---------- thèmes ---------- */
 .intro{margin:0 0 4px;color:var(--ink-soft);max-width:60ch}
@@ -401,28 +390,16 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 .cover-cand:hover,.cover-cand:focus-visible{border-color:var(--brass)}
 .cover-cand img{width:76px;height:110px;object-fit:cover;border-radius:2px 4px 4px 2px;box-shadow:0 6px 12px -6px rgba(0,0,0,.9);background:var(--card-2)}
 .cover-cand span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.cover-q{display:flex;gap:8px;margin:6px 0}
+.cover-q input{flex:1}
+.cover-web{margin:8px 0 6px;padding:4px 12px;border:1px solid var(--gild);border-radius:var(--r)}
+.cover-web summary{cursor:pointer;font-weight:700;color:var(--brass);min-height:44px;display:flex;align-items:center}
+.cover-web-body{display:grid;gap:8px;padding:2px 0 10px}
+.cover-web-body .btn{justify-self:start}
 @media (min-width:640px){.overlay{align-items:center}.sheet{border-radius:12px}}
 
 .toast{position:fixed;z-index:40;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:480px;background:var(--ink);color:var(--brass-ink);padding:.75rem 1rem;border-radius:var(--r);font-size:var(--s-sm);font-weight:500;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;animation:toastIn 220ms var(--ease) both}
 .toast-act{font:inherit;font-weight:700;background:none;border:0;color:var(--leather);text-decoration:underline;cursor:pointer;padding:.2rem 0;min-height:36px;flex:none}
-
-/* ---------- photo d'une page ---------- */
-.photo{border:1px solid var(--gild);border-radius:var(--r);background:var(--card);padding:12px;display:grid;gap:12px;min-width:0}
-.photo-head{display:flex;gap:12px;align-items:flex-start}
-.photo-head img{width:60px;height:80px;object-fit:cover;border-radius:3px;border:1px solid var(--gild);flex:none;background:var(--paper)}
-.photo-head > div{min-width:0;display:grid;gap:2px;flex:1}
-.photo-status{margin:0;font-size:var(--s-sm);line-height:1.45}
-.photo-actions{display:flex;gap:16px;flex-wrap:wrap}
-.picks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.pick{background:var(--paper);border:1px solid var(--gild-soft);border-radius:4px;padding:10px 12px 4px;display:grid;gap:4px;min-width:0}
-.pick-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-sc);font-size:var(--s-xs);color:var(--ink-soft)}
-.transcript summary{cursor:pointer;font-weight:700;font-size:var(--s-sm);color:var(--brass);min-height:44px;display:flex;align-items:center}
-.transcript-body{display:grid;gap:10px;margin-top:4px}
-.transcript-text{display:grid;gap:8px;font-family:var(--f-read);font-size:1.0625rem;line-height:1.6;-webkit-user-select:text;user-select:text}
-.para p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.para .link{-webkit-user-select:none;user-select:none;font-family:var(--f-ui);font-size:var(--s-xs)}
-.used{font-family:var(--f-sc);font-size:var(--s-xs);color:var(--lamp-ink)}
-.photo-entry{display:flex;gap:8px;flex-wrap:wrap}
 
 /* ---------- accueil d'un nouvel utilisateur ---------- */
 .welcome{margin-top:8px;padding:20px 18px;border-radius:8px;background:var(--card);display:grid;gap:14px;max-width:640px;box-shadow:inset 0 0 0 1px var(--gild), inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--gild-soft), var(--shadow)}
@@ -499,7 +476,6 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
       <div>
         <h1 class="brand">Cahier de lecture</h1>
         <p class="tally" id="tally">Ouverture de votre cahier…</p>
-        <p class="queue-note" id="queue-note"></p>
       </div>
       <div class="head-actions" id="head-actions" hidden><button class="icon-btn" data-act="settings" aria-label="Réglages"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn" id="menu-home" data-act="menu-home" aria-label="Plus : partage, sauvegarde, import"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
     </header>
@@ -560,43 +536,6 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <div class="settings">
       <h1 class="brand">Réglages</h1>
 
-      <section class="set-card" aria-labelledby="set-ai-title">
-        <h2 id="set-ai-title">Votre IA</h2>
-        <p class="help">L'IA sert seulement à lire les pages que vous photographiez : elle en recopie le texte pour vos citations. Elle est facultative ; sans elle, vous recopiez à la main. Choisissez celle que vous utilisez, avec votre propre clé d'API : elle reste dans ce téléphone et n'est envoyée qu'au service choisi.</p>
-        <fieldset class="seg" id="ai-providers">
-          <legend class="sr">Service d'IA</legend>
-          <label class="opt"><input type="radio" name="provider" id="pv-anthropic" value="anthropic"><span>Claude</span></label>
-          <label class="opt"><input type="radio" name="provider" id="pv-openai" value="openai"><span>ChatGPT</span></label>
-          <label class="opt"><input type="radio" name="provider" id="pv-gemini" value="gemini"><span>Gemini</span></label>
-          <label class="opt"><input type="radio" name="provider" id="pv-mistral" value="mistral"><span>Mistral</span></label>
-        </fieldset>
-        <p class="help" id="ai-where"></p>
-        <label class="label" for="api-key" id="api-key-label">Clé d'API</label>
-        <div class="key-row">
-          <input id="api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="btn ghost small" type="button" data-act="key-toggle" id="key-toggle">Afficher</button>
-        </div>
-        <div class="set-actions">
-          <button class="btn primary small" type="button" data-act="key-save">Enregistrer et vérifier</button>
-          <button class="link danger" type="button" data-act="key-clear" id="key-clear">Effacer la clé</button>
-        </div>
-        <p class="set-status" id="key-status" role="status" aria-live="polite"></p>
-        <div class="field">
-          <label for="ai-model">Modèle</label>
-          <select id="ai-model"></select>
-          <p class="help" id="model-help"></p>
-        </div>
-      </section>
-
-      <section class="set-card" aria-labelledby="set-queue-title">
-        <h2 id="set-queue-title">Demandes en attente</h2>
-        <p class="set-status" id="queue-status"></p>
-        <div class="set-actions">
-          <button class="btn ghost small" type="button" data-act="queue-run">Envoyer maintenant</button>
-          <button class="link danger" type="button" data-act="queue-clear">Vider la file</button>
-        </div>
-      </section>
-
       <section class="set-card" aria-labelledby="set-data-title">
         <h2 id="set-data-title">Vos données</h2>
         <p class="help">Vos fiches sont enregistrées dans ce téléphone, et nulle part ailleurs. Sauvegardez régulièrement. Une sauvegarde se restaure ici, sur un autre téléphone (Android ou iPhone) ou dans le Cahier de lecture de Claude.</p>
@@ -615,7 +554,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 
       <section class="set-card" aria-labelledby="set-share-title">
         <h2 id="set-share-title">Partager avec des amis</h2>
-        <p class="help">Envoyez le lien de l'application : elle s'installe sur Android comme sur iPhone. Chacun a son propre cahier, privé, dans son téléphone, et choisit sa propre IA (Claude, ChatGPT, Gemini ou Mistral) avec sa propre clé. Rien de votre cahier n'est envoyé.</p>
+        <p class="help">Envoyez le lien de l'application : elle s'installe sur Android comme sur iPhone. Chacun a son propre cahier, privé, dans son téléphone, Rien de votre cahier n'est envoyé.</p>
         <p class="ask" id="app-url"></p>
         <div class="set-actions"><button class="btn ghost small" type="button" data-act="share-app">Partager le lien</button></div>
       </section>
@@ -634,7 +573,6 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <header id="d-head"></header>
     <div class="segctl" role="radiogroup" aria-label="Avancement" id="d-status"></div>
     <section class="idea" id="d-idea" aria-label="Idée maîtresse"></section>
-    <section class="inbox" id="d-inbox" hidden aria-label="Pages photographiées à trier"></section>
 
     <div class="tabs" role="tablist" aria-label="Matière de lecture">
       <button class="tab" role="tab" id="tab-quotes" aria-controls="p-quotes" data-tab="quotes" aria-selected="true">Citations<span class="n" id="n-quotes">0</span></button>
@@ -646,14 +584,6 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <div role="tabpanel" id="p-sources" aria-labelledby="tab-sources" hidden>
       <div class="panel-actions"><button class="btn ghost small" data-compose="sources">+ Ajouter une source</button></div>
       <ol class="items" id="l-sources"></ol>
-      <details class="research">
-        <summary>Chercher des recensions avec votre IA</summary>
-        <div class="research-body">
-          <p>Demandez la recherche à votre assistant (Claude, ChatGPT, Gemini, Mistral…), puis collez le résumé comme nouvelle source. Par exemple :</p>
-          <p class="ask" id="research-ask"></p>
-          <button class="link" type="button" data-act="copy-ask">Copier la demande</button>
-        </div>
-      </details>
     </div>
   </section>
 </div>
@@ -669,13 +599,10 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 <nav class="bottombar actionbar" id="nav-book" aria-label="Ajouter à la fiche" hidden>
   <div class="bar-inner">
     <button class="act primary" data-compose="quotes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h4v4c0 3-1.3 4.8-3.6 5.8M14 7h4v4c0 3-1.3 4.8-3.6 5.8"/></svg><span>Citation</span></button>
-    <label class="act" for="photo-camera" data-photo-for="current" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Photo d'une page</span></label>
     <button class="act" data-compose="notes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>Note</span></button>
   </div>
 </nav>
 
-<input type="file" id="photo-camera" class="sr" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
-<input type="file" id="photo-gallery" class="sr" accept="image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="cover-camera" class="sr" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 <input type="file" id="cover-file" class="sr" accept="image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="restore-input" class="sr" accept=".json,application/json" tabindex="-1" aria-hidden="true">
@@ -703,7 +630,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
           <input id="f-pub" maxlength="16" placeholder="1832" autocomplete="off" aria-describedby="f-pub-help">
         </div>
       </div>
-      <p class="help" id="f-pub-help">Année de première parution, par exemple 1832, ou 431 av. J.-C. Laissée vide, l'IA la proposera à la synthèse si elle connaît l'ouvrage.</p>
+      <p class="help" id="f-pub-help">Année de première parution, par exemple 1832, ou 431 av. J.-C. </p>
       <div class="field">
         <label for="f-isbn">ISBN</label>
         <input id="f-isbn" inputmode="numeric" maxlength="20" placeholder="978…" autocomplete="off" aria-describedby="f-isbn-help">
@@ -752,24 +679,6 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <div class="modal-body">
       <p class="mc-book" id="mc-book"></p>
       <div class="grp" id="grp-quotes">
-        <div class="photo-entry" id="photo-entry">
-          <label class="btn ghost small" for="photo-camera" data-photo-for="compose" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>Photographier une page</label>
-          <label class="btn ghost small" for="photo-gallery" data-photo-for="compose" role="button" tabindex="0">Choisir une photo</label>
-        </div>
-        <div class="photo" id="photo-panel" hidden>
-          <div class="photo-head">
-            <img id="photo-thumb" alt="Photo de la page envoyée à l'IA" hidden>
-            <div>
-              <p class="photo-status" id="photo-status" role="status" aria-live="polite"></p>
-              <div class="photo-actions">
-                <button class="link" type="button" id="photo-stop" data-act="photo-stop" hidden>Arrêter</button>
-                <button class="link" type="button" id="photo-drop" data-act="inbox-drop-current" hidden>Retirer cette page</button>
-                <button class="link" type="button" data-act="photo-close">Fermer</button>
-              </div>
-            </div>
-          </div>
-          <div id="photo-result"></div>
-        </div>
         <label class="label" for="q-text">Citation</label>
         <textarea id="q-text" rows="5" placeholder="Recopiez la phrase qui vous arrête, mot pour mot."></textarea>
         <div class="row">
@@ -843,12 +752,6 @@ const STATUS = { "a-lire": "À lire", "en-cours": "En cours", "lu": "Lu" };
 const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const MONTHS_SHORT = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const KINDS = ["quotes", "notes", "sources"];
-const PROVIDERS = {
-  anthropic: { name: "Claude", company: "Anthropic", site: "https://platform.claude.com/", where: "console Claude (platform.claude.com), rubrique API Keys.", note: "L'usage est facturé à la demande, en dehors de l'abonnement Claude.", placeholder: "sk-ant-…", fallback: "claude-sonnet-5-5", hints: [/^claude-sonnet-5-5$/, /sonnet/, /^claude-/] },
-  openai: { name: "ChatGPT", company: "OpenAI", site: "https://platform.openai.com/", where: "plateforme OpenAI (platform.openai.com), rubrique API keys.", note: "L'usage est facturé à la demande, en dehors de l'abonnement ChatGPT.", placeholder: "sk-…", fallback: "gpt-6.1-sol", hints: [/^gpt-6\.1-sol$/, /-sol$/, /mini$/, /^gpt-\d/] },
-  gemini: { name: "Gemini", company: "Google", site: "https://aistudio.google.com/", where: "Google AI Studio (aistudio.google.com), bouton « Get API key ».", note: "Google propose en général un usage gratuit limité, puis une facturation à la demande.", placeholder: "AIza…", fallback: "gemini-flash-latest", hints: [/^gemini-flash-latest$/, /^gemini-[\d.]+-flash$/, /flash(?!-lite)/, /^gemini-/] },
-  mistral: { name: "Mistral", company: "Mistral AI", site: "https://console.mistral.ai/", where: "console Mistral (console.mistral.ai), rubrique API Keys.", note: "Mistral propose en général une formule d'essai gratuite, puis une facturation à la demande.", placeholder: "Votre clé Mistral", fallback: "mistral-medium-latest", hints: [/^mistral-medium-latest$/, /^mistral-large-latest$/, /^mistral-small-latest$/, /medium/, /large/, /^mistral-/] }
-};
 const UA = navigator.userAgent || "";
 const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const IS_IOS_SAFARI = IS_IOS && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);
@@ -903,7 +806,7 @@ function coverHTML(id, b, size) {
   const img = url ? `<img class="cover-img cover-${size}" src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : "";
   return `<span class="cover-wrap" aria-hidden="true">${tail}${img}<span class="cover cover-${size}${url ? " fallback" : ""}" style="--cv:${cvVar(id, b)}">${inner}</span></span>`;
 }
-/* L'idée maîtresse est un texte libre. Les anciennes synthèses de l'IA deviennent ce texte, modifiable. */
+/* L'idée maîtresse est un texte libre. Les anciennes synthèses générées deviennent ce texte, modifiable. */
 function synthToText(s) {
   if (!s || typeof s !== "object") return "";
   const t = v => typeof v === "string" ? v.trim() : "";
@@ -979,12 +882,16 @@ async function onCoverChosen(input, source) {
   let data;
   try { data = await makeCoverImage(file); }
   catch (_) { toast("Cette image n'a pas pu être lue. Essayez une photo au format JPEG ou PNG."); return; }
+  await saveLocalCover(id, data, source);
+}
+async function saveLocalCover(id, data, source) {
   const okImg = await saveDoc(coverDocId(id), { kind: "cover", book: id, data });
-  if (!okImg) return;
-  const cur = S.books.get(id); if (!cur) return;
+  if (!okImg) return false;
+  const cur = S.books.get(id); if (!cur) return false;
   const old = cur.cover && cur.cover.url;
   const nb = clone(cur); nb.cover = { local: true, source };
-  if (await saveBook(id, nb)) { toast("Couverture enregistrée."); if (old) forgetCover(old); }
+  if (await saveBook(id, nb)) { toast("Couverture enregistrée."); if (old) forgetCover(old); return true; }
+  return false;
 }
 async function dropLocalCover(id) {
   S.coverData.delete(id); dropCoverUrl(id);
@@ -995,7 +902,7 @@ function openCoverMenu() {
   openActions([`<h2 class="sheet-title">Couverture</h2>`,
     `<label class="sheet-item" for="cover-camera" role="button" tabindex="0"><span>Photographier le livre<span class="sub">La photo est cadrée toute seule au format couverture</span></span></label>`,
     `<label class="sheet-item" for="cover-file" role="button" tabindex="0"><span>Choisir une image<span class="sub">Dans vos photos ou vos fichiers, par exemple une image téléchargée</span></span></label>`,
-    sheetItem("cover-search", "Chercher en ligne", "Google Livres et Open Library, avec le titre, l'auteur et l'ISBN"),
+    sheetItem("cover-search", "Chercher en ligne", "Google Livres, Open Library ou toute image trouvée sur internet"),
     hasCover(b) ? sheetItem("cover-remove", "Retirer la couverture", "Revenir à la reliure dessinée", "danger") : "",
     sheetItem("close-actions", "Fermer", "", "muted")].join(""));
 }
@@ -1031,44 +938,17 @@ const SORTS = {
 const readKey = b => { const p = readParts(b); return p ? `${p.y}-${String(p.m || 0).padStart(2, "0")}` : ""; };
 
 const S = {
-  books: new Map(), themeDocs: new Map(), jobs: [],
+  books: new Map(), themeDocs: new Map(),
   ready: false, storageError: false, persisted: null,
-  ai: null,
-  installEvt: null, queueRunning: false,
+  installEvt: null,
   view: "home", current: null, themeOpen: null, backTo: null, homeScroll: 0,
   status: "all", query: "", sort: LS.get("cahier.sort") || "recent", tab: "quotes", ideaOpen: false,
   composer: null, bookEdit: null, dateTouched: false,
-  ocr: null, ocrCtl: null, lastSel: "", thumbUrl: null, photoFor: null, restore: null,
+  restore: null,
   layout: LS.get("cahier.layout") === "shelf" ? "shelf" : "cards", coverCands: [], lastView: null, lastFocus: null,
   ideaEdit: null, themeEdit: null, coverData: new Map(), coverUrls: new Map()
 };
 if (!SORTS[S.sort]) S.sort = "recent";
-
-/* ---------- IA choisie : service, clés et modèles (gardés dans ce téléphone) ---------- */
-function loadAI() {
-  let a = null;
-  try { a = JSON.parse(LS.get("cahier.ai") || "null"); } catch (_) { a = null; }
-  if (!a || typeof a !== "object") a = {};
-  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  a.keys = obj(a.keys); a.models = obj(a.models); a.lists = obj(a.lists);
-  if (!PROVIDERS[a.provider]) a.provider = "anthropic";
-  const oldKey = LS.get("cahier.apiKey"), oldModel = LS.get("cahier.model");
-  if (oldKey && !a.keys.anthropic) a.keys.anthropic = oldKey;
-  if (oldModel && !a.models.anthropic) a.models.anthropic = oldModel;
-  return a;
-}
-function saveAI() { LS.set("cahier.ai", JSON.stringify(S.ai)); LS.del("cahier.apiKey"); LS.del("cahier.model"); }
-S.ai = loadAI();
-const AI = () => PROVIDERS[S.ai.provider].name;
-const curKey = () => S.ai.keys[S.ai.provider] || "";
-function defaultModel(p) {
-  const list = S.ai.lists[p] || [];
-  for (const h of PROVIDERS[p].hints) { const m = list.find(x => h.test(x.id)); if (m) return m.id; }
-  return list.length ? list[0].id : PROVIDERS[p].fallback;
-}
-const curModel = () => S.ai.models[S.ai.provider] || defaultModel(S.ai.provider);
-const byName = o => (o && o.by && PROVIDERS[o.by.provider]) ? PROVIDERS[o.by.provider].name : "Claude";
-const byLabel = o => byName(o) + (o && o.by && o.by.model ? ` (${o.by.model})` : "");
 
 /* ---------- stockage dans le téléphone (IndexedDB) ---------- */
 let dbPromise = null;
@@ -1115,8 +995,6 @@ async function boot() {
       else if (v.kind === "theme" && v.theme) S.themeDocs.set(v.theme, v);
       else if (v.kind === "cover" && v.book && typeof v.data === "string") S.coverData.set(v.book, v.data);
     }
-    S.jobs = (await idbAll("jobs")).sort((a, b) => String(a.at).localeCompare(String(b.at)));
-    for (const j of S.jobs.filter(x => x.type !== "ocr")) await dropJob(j.id);
     await migrateIdeas();
   } catch (_) { S.storageError = true; }
   S.ready = !S.storageError;
@@ -1127,15 +1005,13 @@ async function boot() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
-  processQueue();
   setTimeout(warmCovers, 4000);
 }
-window.addEventListener("online", () => { toast("Connexion retrouvée."); processQueue(); warmCovers(); });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") processQueue(); });
+window.addEventListener("online", () => { warmCovers(); });
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.installEvt = e; renderAll(); });
 window.addEventListener("appinstalled", () => { S.installEvt = null; toast("Application installée."); renderAll(); });
 
-/* Les idées maîtresses et thèmes croisés rédigés par l'IA deviennent du texte libre, modifiable. */
+/* Les anciennes idées maîtresses et thèmes croisés générés deviennent du texte libre, modifiable. */
 async function migrateIdeas() {
   const writes = [];
   for (const [id, b] of S.books) {
@@ -1235,7 +1111,6 @@ function statusPill(b) {
   const s = STATUS[b.status] ? b.status : "a-lire";
   return `<span class="pill ${esc(s)}">${esc(STATUS[s])}</span>`;
 }
-const jobsFor = (type, key) => S.jobs.filter(j => j.type === type && (type === "theme" ? j.theme === key : j.bookId === key));
 
 /* ---------- rendu : cahier ---------- */
 function cardHTML(id, b) {
@@ -1245,13 +1120,12 @@ function cardHTML(id, b) {
   const chips = th.slice(0, 2).map(t => `<li><button class="chip" data-theme-open="${esc(t)}" aria-label="Voir le thème : ${esc(t)}">${esc(t)}</button></li>`).join("")
     + (th.length > 2 ? `<li><span class="chip">+${th.length - 2}</span></li>` : "");
   const rib = ribbonHTML(b);
-  const inbox = (b.inbox || []).length + jobsFor("ocr", id).length;
   const withCover = !!coverSrc(id, b);
   return `<article class="fiche${rib ? " has-ribbon" : ""}${withCover ? " has-cover" : ""}">
     ${withCover ? `<div class="fiche-cover">${coverHTML(id, b, "sm")}</div>` : spineHTML(id, b)}
     <div class="fiche-body">
       ${rib}
-      <div class="fiche-head">${statusPill(b)}${inbox ? `<span class="stale">${plural(inbox, "page")} à trier</span>` : ""}</div>
+      <div class="fiche-head">${statusPill(b)}</div>
       <h2 class="fiche-title"><button class="stretch" data-open="${esc(id)}">${esc(b.title)}</button></h2>
       <p class="fiche-author">${authorHTML(b)}</p>
       ${idea}
@@ -1290,7 +1164,6 @@ const ICON = {
   image: SVG('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>')
 };
 const ICON_QUOTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h4v4c0 3-1.3 4.8-3.6 5.8M14 7h4v4c0 3-1.3 4.8-3.6 5.8"/></svg>';
-const ICON_CAMERA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 const ICON_NOTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
 function currentHTML() {
   const cur = [...S.books].filter(([, b]) => b.status === "en-cours")
@@ -1310,7 +1183,6 @@ function currentHTML() {
     </div>
     <div class="current-actions">
       <button class="btn primary small" data-compose="quotes" data-book="${esc(id)}">${ICON_QUOTE}Citation</button>
-      <label class="btn ghost small" for="photo-camera" data-photo-for="${esc(id)}" role="button" tabindex="0">${ICON_CAMERA}Photo</label>
       <button class="btn ghost small" data-compose="notes" data-book="${esc(id)}">${ICON_NOTE}Note</button>
     </div>
     ${others.length ? `<p class="also">Aussi en cours : ${others.map(([oid, ob]) => `<button class="link" data-open="${esc(oid)}">${esc(ob.title)}</button>`).join(", ")}</p>` : ""}
@@ -1320,13 +1192,12 @@ function welcomeHTML() {
   const installed = isStandalone();
   return `<div class="welcome">
     <h2>Bienvenue dans votre Cahier de lecture</h2>
-    <p>Notez vos lectures, recopiez ou photographiez les passages qui comptent, et retrouvez tout hors ligne. Votre cahier reste dans ce téléphone, privé.</p>
+    <p>Notez vos lectures, recopiez ou dictez les passages qui comptent, et retrouvez tout hors ligne. Votre cahier reste dans ce téléphone, privé.</p>
     ${IS_IOS && !installed ? `<p class="caution">Sur iPhone, installez d'abord l'application, puis continuez depuis son icône : Safari et l'application installée ne gardent pas les mêmes fiches.</p>` : ""}
     <ol class="steps">
       <li><strong>Ajouter un premier livre</strong><span class="help">Un titre suffit pour commencer à noter citations et idées.</span><button class="btn primary small" data-act="add">${ICON.plus}Ajouter un livre</button></li>
       <li><strong>${installed ? "Application installée" : "Installer l'application"}</strong><span class="help">${esc(installHelp())}</span>${S.installEvt && !installed ? '<button class="btn ghost small" data-act="install">Installer</button>' : ""}</li>
       <li class="optional"><strong>Reprendre un cahier existant</strong><span class="help">Une sauvegarde faite dans le Cahier de Claude ou sur un autre téléphone, Android ou iPhone.</span><label class="btn ghost small" for="restore-input" role="button" tabindex="0">Importer une sauvegarde</label></li>
-      <li class="optional"><strong>Plus tard, lire vos photos de pages</strong><span class="help">Avec Claude, ChatGPT, Gemini ou Mistral et votre propre clé, l'IA recopie le texte d'une page photographiée pour en faire une citation. Facultatif.</span><button class="btn ghost small" data-act="settings">${curKey() ? `${esc(AI())} · Réglages` : "Choisir une IA"}</button></li>
     </ol>
   </div>`;
 }
@@ -1339,7 +1210,6 @@ function renderHome() {
   } else {
     tally.textContent = S.storageError ? "Stockage inaccessible" : "Ouverture de votre cahier…";
   }
-  $("#queue-note").textContent = S.jobs.length ? `${plural(S.jobs.length, "demande")} à l'IA en attente${navigator.onLine ? "" : " du réseau"}` : "";
   $("#storage-notice").hidden = !S.storageError;
   $("#head-actions").hidden = !S.ready;
   const has = S.ready && books.length > 0;
@@ -1422,18 +1292,6 @@ document.addEventListener("submit", e => {
       .then(ok => { if (ok) { LS.del("cahier.draft.theme." + t); toast(text ? "Synthèse du thème enregistrée." : "Synthèse du thème effacée."); } });
   }
 });
-function renderInbox(id, b) {
-  const box = $("#d-inbox");
-  const items = b.inbox || [], waiting = jobsFor("ocr", id).length;
-  if (!items.length && !waiting) { box.hidden = true; box.innerHTML = ""; return; }
-  box.hidden = false;
-  box.innerHTML = `<p class="label">Pages photographiées à trier</p>
-    ${waiting ? `<p class="help">${plural(waiting, "photo")} en attente du réseau : l'IA la lira dès le retour de la connexion.</p>` : ""}
-    ${items.length ? `<ul>${items.map(it => `<li>
-      <button class="link" data-inbox="${esc(it.id)}">${it.page ? `Page ${esc(it.page)}` : "Page sans numéro"} · ${it.marked && it.marked.length ? plural(it.marked.length, "passage marqué", "passages marqués") : "texte complet"}</button>
-      <span class="meta">${esc(fmtDate(it.at))}</span>
-      <button class="link danger" data-inbox-drop="${esc(it.id)}">Retirer</button></li>`).join("")}</ul>` : ""}`;
-}
 function itemHTML(kind, it) {
   const page = it.page ? `<span>p. ${esc(cleanPage(it.page))}</span>` : "";
   const date = `<span>${esc(fmtDate(it.at))}</span>`;
@@ -1456,7 +1314,7 @@ function itemHTML(kind, it) {
 const NONE = {
   quotes: "Aucune citation pour l'instant. Touchez « Citation » en bas de l'écran, ou photographiez une page.",
   notes: "Aucune note pour l'instant. Touchez « Note » en bas de l'écran pour noter une idée, une objection, un rapprochement.",
-  sources: "Aucune source externe. Collez un extrait de recension, de quatrième de couverture ou d'article : l'IA s'en servira pour la synthèse."
+  sources: "Aucune source externe. Collez un extrait de recension, de quatrième de couverture ou d'article."
 };
 function renderBook() {
   const id = S.current, b = S.books.get(id);
@@ -1481,7 +1339,6 @@ function renderBook() {
   $("#d-status").innerHTML = ["a-lire", "en-cours", "lu"].map(st =>
     `<button type="button" role="radio" aria-checked="${b.status === st}" data-set-status="${st}">${STATUS[st]}</button>`).join("");
   renderIdea(b);
-  renderInbox(id, b);
   for (const k of KINDS) {
     const arr = (b[k] || []).slice().reverse();
     $("#n-" + k).textContent = String(arr.length);
@@ -1491,7 +1348,6 @@ function renderBook() {
     $("#tab-" + k).tabIndex = sel ? 0 : -1;
     $("#p-" + k).hidden = !sel;
   }
-  $("#research-ask").textContent = `Cherche des recensions et analyses de « ${b.title} »${b.author ? ` de ${b.author}` : ""}, puis donne-moi un résumé de quelques lignes à coller dans ma fiche, avec les liens.`;
 }
 
 /* ---------- rendu : thèmes ---------- */
@@ -1557,27 +1413,6 @@ function wireThemeEditor() {
   grow();
 }
 function renderSettings() {
-  const pv = S.ai.provider, P = PROVIDERS[pv];
-  for (const r of document.querySelectorAll('input[name="provider"]')) r.checked = r.value === pv;
-  $("#ai-where").innerHTML = `Clé ${esc(P.name)} : ${esc(P.where)} ${esc(P.note)} <a class="src-url" href="${P.site}" target="_blank" rel="noopener noreferrer">Ouvrir le site</a>`;
-  $("#api-key-label").textContent = `Clé d'API ${P.name}`;
-  const inp = $("#api-key");
-  inp.placeholder = P.placeholder;
-  if (document.activeElement !== inp && !inp.dataset.dirty) inp.value = curKey();
-  $("#key-clear").hidden = !curKey();
-  const ks = $("#key-status");
-  if (!ks.dataset.locked) { ks.className = "set-status"; ks.textContent = curKey() ? `Une clé ${P.name} est enregistrée dans ce téléphone.` : `Aucune clé ${P.name} enregistrée : les fonctions d'IA sont en pause.`; }
-  const list = S.ai.lists[pv] || [], cur = curModel(), rec = defaultModel(pv);
-  const opts = list.slice();
-  if (!opts.some(m => m.id === cur)) opts.unshift({ id: cur, label: cur });
-  $("#ai-model").innerHTML = opts.map(m => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.label && m.label !== m.id ? `${m.label} · ${m.id}` : m.id)}${list.length && m.id === rec ? " (recommandé)" : ""}</option>`).join("");
-  const info = list.find(m => m.id === cur);
-  $("#model-help").textContent = !list.length ? "Enregistrez votre clé pour voir la liste des modèles disponibles."
-    : info && info.vision === false ? "Ce modèle ne lit pas les images : choisissez-en un autre pour photographier des pages."
-    : `${plural(list.length, "modèle disponible", "modèles disponibles")} avec votre clé. Le modèle recommandé sait lire les photos de pages.`;
-  $("#queue-status").textContent = S.jobs.length
-    ? `${plural(S.jobs.length, "demande")} en attente : ${[["ocr", "photo"]].map(([k, l]) => { const n = S.jobs.filter(j => j.type === k).length; return n ? `${n} ${l}${n > 1 ? "s" : ""}` : ""; }).filter(Boolean).join(", ")}.`
-    : "Aucune demande en attente.";
   $("#persist-status").textContent = S.persisted === true ? "Stockage protégé : le téléphone ne l'effacera pas pour libérer de la place."
     : S.persisted === false ? "Stockage non protégé : installez l'application pour que le téléphone ne l'efface pas en cas de manque de place." : "";
   $("#install-btn").hidden = !S.installEvt || isStandalone();
@@ -1775,7 +1610,7 @@ function setStatus(id, st) {
 const FORMS = {
   quotes:  { fields: { text: "#q-text", page: "#q-page", comment: "#q-comment" }, title: "Nouvelle citation", editTitle: "Modifier la citation", required: "Recopiez la citation avant de l'ajouter.", added: "Citation ajoutée" },
   notes:   { fields: { text: "#n-text", page: "#n-page" }, title: "Nouvelle note", editTitle: "Modifier la note", required: "Écrivez la note avant de l'ajouter.", added: "Note ajoutée" },
-  sources: { fields: { label: "#s-label", url: "#s-url", text: "#s-text" }, title: "Nouvelle source", editTitle: "Modifier la source", required: "Collez l'extrait de la source : l'IA ne lit pas les liens seuls.", added: "Source ajoutée" }
+  sources: { fields: { label: "#s-label", url: "#s-url", text: "#s-text" }, title: "Nouvelle source", editTitle: "Modifier la source", required: "Collez ou dictez l'extrait qui compte dans cette source.", added: "Source ajoutée" }
 };
 const draftKey = (bookId, kind) => `cahier.draft.${bookId}.${kind}`;
 function draftGet(bookId, kind) { try { const v = JSON.parse(LS.get(draftKey(bookId, kind)) || "null"); return v && typeof v === "object" ? v : null; } catch (_) { return null; } }
@@ -1791,7 +1626,6 @@ const hasText = d => Object.values(d || {}).some(v => String(v || "").trim());
 function openComposer(kind, bookId, editId) {
   const b = S.books.get(bookId);
   if (!b || !FORMS[kind]) return;
-  closePhoto();
   S.composer = { kind, bookId, editId: editId || null };
   for (const k of KINDS) $("#grp-" + k).hidden = k !== kind;
   const f = FORMS[kind];
@@ -1809,34 +1643,21 @@ function openComposer(kind, bookId, editId) {
   $("#mc-book").textContent = b.title;
   $("#mc-draft").hidden = !restored;
   $("#mc-error").textContent = "";
-  $("#photo-entry").hidden = kind !== "quotes" || !!editId;
   openModal("#m-compose");
   $("#m-compose .modal-box").scrollTop = 0;
   for (const ta of document.querySelectorAll("#grp-" + kind + " textarea")) autosize(ta);
   setTimeout(() => { try { $(f.fields.text).focus({ preventScroll: true }); } catch (_) {} }, 60);
 }
-// Une page lue par l'IA mais dont aucun passage n'a été repris est gardée « à trier » plutôt que perdue.
-function keepUnusedOcr() {
-  const o = S.ocr, c = S.composer;
-  if (!o || !c || o.fromInbox || o.used.size || !(o.paras.length || o.marked.length)) return false;
-  const b = S.books.get(c.bookId); if (!b) return false;
-  const nb = clone(b); nb.inbox = nb.inbox || [];
-  nb.inbox.push({ id: newId(), at: new Date().toISOString(), page: o.page, marked: o.marked, paras: o.paras, note: o.note });
-  saveBook(c.bookId, nb);
-  return true;
-}
 function closeComposer() {
   const c = S.composer;
   if (!c) return;
-  const kept = keepUnusedOcr();
-  let msg = kept ? "Page gardée dans la fiche, rubrique « Pages photographiées à trier »." : "";
+  let msg = "";
   if (!c.editId) {
     const d = readComposer();
-    if (hasText(d)) { draftSet(c.bookId, c.kind, d); msg = msg || "Brouillon conservé : vous le retrouverez en rouvrant."; }
+    if (hasText(d)) { draftSet(c.bookId, c.kind, d); msg = "Brouillon conservé : vous le retrouverez en rouvrant."; }
     else draftDel(c.bookId, c.kind);
   }
   if (msg) toast(msg);
-  closePhoto();
   S.composer = null;
   closeModal("#m-compose");
 }
@@ -1865,10 +1686,8 @@ $("#compose-form").addEventListener("submit", e => {
   const nb = clone(b); nb[c.kind] = nb[c.kind] || [];
   if (c.editId) { const it = nb[c.kind].find(x => x.id === c.editId); if (it) Object.assign(it, vals); }
   else nb[c.kind].push(Object.assign({ id: newId(), at: new Date().toISOString() }, vals));
-  if (S.ocr && S.ocr.fromInbox && S.ocr.used.size) nb.inbox = (nb.inbox || []).filter(x => x.id !== S.ocr.fromInbox);
   clearTimeout(draftTimer);
   if (!c.editId) draftDel(c.bookId, c.kind);
-  closePhoto();
   S.composer = null;
   closeModal("#m-compose");
   const here = S.view === "book" && S.current === c.bookId;
@@ -1893,403 +1712,20 @@ function armOrRun(btn, fn, label) {
   btn._t = setTimeout(() => { delete btn.dataset.armed; btn.innerHTML = btn.dataset.label; btn.classList.remove("armed"); }, 4000);
 }
 
-/* ---------- appel à l'IA choisie ---------- */
-const ERR = {
-  no_key: "Choisissez votre IA et ajoutez sa clé dans les Réglages pour utiliser cette fonction.",
-  bad_key: () => `La clé ${AI()} est refusée. Vérifiez-la dans les Réglages.`,
-  forbidden: () => `Cette clé ${AI()} n'a pas accès à ce modèle ou à ce service. Choisissez un autre modèle dans les Réglages.`,
-  model: () => `Ce modèle n'est pas disponible avec votre clé ${AI()}. Choisissez-en un autre dans les Réglages.`,
-  no_credit: () => `Votre compte ${PROVIDERS[S.ai.provider].company} n'a plus de crédit. Rechargez-le sur son site, puis relancez.`,
-  rate_limited: "Trop de demandes en peu de temps, ou quota atteint. Réessayez dans une minute.",
-  overloaded: () => `Le service ${AI()} est momentanément surchargé. Réessayez dans un instant.`,
-  prompt_too_large: "Trop de matière d'un coup. Retirez ou raccourcissez une source collée, puis relancez.",
-  invalid_json: () => `La réponse de ${AI()} était incomplète. Relancez.`,
-  refused: () => `${AI()} a refusé de traiter ce contenu. Retirez l'extrait en cause, puis relancez.`,
-  unreachable: () => `Impossible de joindre ${AI()}. Vérifiez la connexion. Si cela persiste, ce service refuse peut-être les appels d'une application web : essayez-en un autre.`,
-  cancelled: "Demande arrêtée.",
-  offline: "Pas de réseau : la demande est en attente et partira dès le retour de la connexion."
-};
-const errText = e => {
-  const v = ERR[e && e.code];
-  if (v) return typeof v === "function" ? v() : v;
-  return `${AI()} n'a pas pu traiter la demande${e && e.status ? ` (code ${e.status})` : ""}. Relancez dans un instant.`;
-};
-const needsSettings = e => !!(e && ["no_key", "bad_key", "forbidden", "model"].includes(e.code));
-function parseJsonLoose(text) {
-  const t = String(text || "").trim();
-  try { return JSON.parse(t); } catch (_) {}
-  const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(t);
-  if (fence) { try { return JSON.parse(fence[1]); } catch (_) {} }
-  const i = t.search(/[\[{]/), j = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
-  if (i >= 0 && j > i) { try { return JSON.parse(t.slice(i, j + 1)); } catch (_) {} }
-  return undefined;
-}
-function blobToB64(blob) {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).split(",")[1] || "");
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(blob);
-  });
-}
-// Traduit une réponse d'erreur, quel que soit le service, en un code compris par l'application.
-async function httpError(res) {
-  let msg = "", code = "";
-  try {
-    const j = await res.json();
-    const e = j && (j.error !== undefined ? j.error : j);
-    if (typeof e === "string") msg = e;
-    else if (e) { msg = e.message || e.msg || (typeof e.detail === "string" ? e.detail : "") || ""; code = e.code || e.type || e.status || ""; }
-    if (j && Array.isArray(j.detail)) msg = j.detail.map(d => d && d.msg).filter(Boolean).join(" ") || msg;
-    if (j && typeof j.message === "string" && !msg) msg = j.message;
-  } catch (_) {}
-  const st = res.status, m = `${msg} ${code}`.toLowerCase();
-  let c = "api_error";
-  if (st === 401 || /api key not valid|invalid api key|invalid_api_key|incorrect api key|api_key_invalid|unauthorized/.test(m)) c = "bad_key";
-  else if (/insufficient_quota|credit|billing|payment|balance/.test(m)) c = "no_credit";
-  else if (st === 404 || /model_not_found|not found for api version|does not exist|invalid model|unknown model|no such model/.test(m)) c = "model";
-  else if (st === 413 || /context_length|context length|too long|too large|maximum context|exceeds the maximum/.test(m)) c = "prompt_too_large";
-  else if (st === 403) c = "forbidden";
-  else if (st === 429) c = "rate_limited";
-  else if (st === 529 || st >= 500) c = "overloaded";
-  return { code: c, status: st, message: String(msg).slice(0, 300) };
-}
-// Liste des modèles proposés par le service, lue avec la clé (elle sert aussi à vérifier la clé).
-async function listModels(p, key) {
-  const H = {
-    anthropic: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-    openai: { authorization: "Bearer " + key },
-    mistral: { authorization: "Bearer " + key },
-    gemini: {}
-  }[p];
-  const U = {
-    anthropic: "https://api.anthropic.com/v1/models?limit=100",
-    openai: "https://api.openai.com/v1/models",
-    mistral: "https://api.mistral.ai/v1/models",
-    gemini: "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=" + encodeURIComponent(key)
-  }[p];
-  let res;
-  try { res = await fetch(U, { headers: H }); }
-  catch (_) { throw { code: navigator.onLine ? "unreachable" : "offline" }; }
-  if (!res.ok) throw await httpError(res);
-  const j = await res.json();
-  const NOT_CHAT = /(embed|audio|realtime|tts|transcri|speech|whisper|dall-e|image|moderation|search|instruct|babbage|davinci|codex|computer-use|deep-research|ocr|codestral|devstral|voxtral|aqa|live|robotics|veo|imagen|lyria)/i;
-  let out = [];
-  if (p === "anthropic") out = (j.data || []).map(m => ({ id: m.id, label: m.display_name || m.id }));
-  else if (p === "openai") out = (j.data || []).filter(m => /^(gpt-|o\d|chatgpt-)/.test(m.id || "") && !NOT_CHAT.test(m.id))
-    .sort((a, b) => (b.created || 0) - (a.created || 0)).map(m => ({ id: m.id, label: m.id }));
-  else if (p === "gemini") out = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/.test(m.name || "") && !NOT_CHAT.test(m.name || ""))
-    .map(m => ({ id: String(m.name).replace(/^models\//, ""), label: m.displayName || m.name }));
-  else {
-    const seen = new Set();
-    for (const m of (j.data || [])) {
-      const c = m.capabilities || {};
-      if (!m.id || c.completion_chat === false || m.deprecation || NOT_CHAT.test(m.id)) continue;
-      const ids = [m.id, ...(Array.isArray(m.aliases) ? m.aliases : [])];
-      const id = ids.find(x => /-latest$/.test(x)) || m.id;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      out.push({ id, label: id, vision: c.vision === true ? true : c.vision === false ? false : null });
-    }
-    out.sort((a, b) => (/-latest$/.test(b.id) - /-latest$/.test(a.id)) || a.id.localeCompare(b.id));
-  }
-  return out.slice(0, 150);
-}
-// Une demande à l'IA choisie ; la réponse attendue est un objet JSON.
-async function askAI(prompt, opts = {}) {
-  const p = S.ai.provider, key = curKey(), model = opts.model || curModel();
-  if (!key) throw { code: "no_key" };
-  if (!navigator.onLine) throw { code: "offline" };
-  const imgs = [];
-  for (const img of opts.images || []) imgs.push({ type: ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(img.type) ? img.type : "image/jpeg", data: await blobToB64(img) });
-  const text = prompt + "\n\nRéponds uniquement par cet objet JSON, sans aucun texte avant ni après.";
-  const base = opts.maxTokens || 2500;
-  const headers = { "content-type": "application/json" };
-  let url, body;
-  if (p === "anthropic") {
-    url = "https://api.anthropic.com/v1/messages";
-    Object.assign(headers, { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
-    body = { model, max_tokens: base, messages: [{ role: "user", content: [...imgs.map(i => ({ type: "image", source: { type: "base64", media_type: i.type, data: i.data } })), { type: "text", text }] }] };
-  } else if (p === "openai") {
-    url = "https://api.openai.com/v1/responses";
-    headers.authorization = "Bearer " + key;
-    body = { model, input: [{ role: "user", content: [{ type: "input_text", text }, ...imgs.map(i => ({ type: "input_image", image_url: `data:${i.type};base64,${i.data}` }))] }],
-      max_output_tokens: Math.max(base * 3, 12000), text: { format: { type: "json_object" } } };
-  } else if (p === "gemini") {
-    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-    body = { contents: [{ role: "user", parts: [...imgs.map(i => ({ inline_data: { mime_type: i.type, data: i.data } })), { text }] }],
-      generationConfig: { responseMimeType: "application/json", maxOutputTokens: Math.max(base * 3, 12000) } };
-  } else {
-    url = "https://api.mistral.ai/v1/chat/completions";
-    headers.authorization = "Bearer " + key;
-    body = { model, messages: [{ role: "user", content: imgs.length ? [{ type: "text", text }, ...imgs.map(i => ({ type: "image_url", image_url: `data:${i.type};base64,${i.data}` }))] : text }],
-      response_format: { type: "json_object" }, max_tokens: Math.max(base * 2, 4000) };
-  }
-  let res;
-  try { res = await fetch(url, { method: "POST", signal: opts.signal, headers, body: JSON.stringify(body) }); }
-  catch (e) {
-    if (e && e.name === "AbortError") throw { code: "cancelled" };
-    throw { code: "offline" };
-  }
-  if (!res.ok) throw await httpError(res);
-  const j = await res.json();
-  let out = "";
-  if (p === "anthropic") out = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
-  else if (p === "openai") {
-    if (typeof j.output_text === "string" && j.output_text) out = j.output_text;
-    else for (const it of (j.output || [])) if (it && it.type === "message") for (const c of (it.content || [])) {
-      if (c.type === "output_text" && typeof c.text === "string") out += c.text;
-      else if (c.type === "refusal") throw { code: "refused" };
-    }
-  } else if (p === "gemini") {
-    if (j.promptFeedback && j.promptFeedback.blockReason) throw { code: "refused" };
-    const cand = (j.candidates || [])[0] || {};
-    if (/SAFETY|PROHIBITED|BLOCKLIST|RECITATION/.test(cand.finishReason || "")) throw { code: "refused" };
-    out = (((cand.content || {}).parts) || []).filter(x => typeof x.text === "string" && !x.thought).map(x => x.text).join("");
-  } else {
-    const msg = (((j.choices || [])[0]) || {}).message || {};
-    out = typeof msg.content === "string" ? msg.content
-      : Array.isArray(msg.content) ? msg.content.filter(x => x && x.type === "text").map(x => x.text).join("") : "";
-  }
-  const val = parseJsonLoose(out);
-  if (val === undefined) throw { code: "invalid_json", text: out };
-  return val;
-}
-
-/* ---------- file d'attente hors réseau ---------- */
-async function enqueue(job) {
-  if (job.type !== "ocr" && S.jobs.some(j => j.type === job.type && j.bookId === job.bookId && j.theme === job.theme)) return;
-  const rec = Object.assign({ id: newId(), at: new Date().toISOString() }, job);
-  S.jobs.push(rec);
-  try { await idbPut("jobs", rec); } catch (_) {}
-  renderAll();
-}
-async function dropJob(id) {
-  S.jobs = S.jobs.filter(j => j.id !== id);
-  try { await idbDel("jobs", id); } catch (_) {}
-}
-async function processQueue() {
-  if (S.queueRunning || !S.jobs.length || !curKey() || !navigator.onLine) return;
-  S.queueRunning = true;
-  try {
-    for (const job of [...S.jobs]) {
-      let r;
-      if (job.type === "ocr") r = await runOcrJob(job);
-      if (r === "offline" || r === "busy" || r === "nokey") break;
-      await dropJob(job.id);
-      renderAll();
-    }
-  } finally {
-    S.queueRunning = false;
-    renderAll();
-  }
-}
-
-/* ---------- photo d'une page : transcription par l'IA ---------- */
-async function prepareImage(file) {
-  try {
-    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const k = Math.min(1, 1568 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    if (bmp.close) bmp.close();
-    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
-    return blob || file;
-  } catch (_) { return file; }
-}
-function ocrPrompt(b) {
-  return `Voici la photo d'une page du livre « ${b.title} »${b.author ? ` de ${b.author}` : ""}. Le lecteur veut en tirer une citation.
-
-1. Transcris fidèlement le texte imprimé de la page, paragraphe par paragraphe, mot pour mot, sans corriger, résumer ni moderniser. Recolle les mots coupés en fin de ligne. Ignore le titre courant en haut ou en bas de page. Si un mot est illisible, écris [illisible]. N'ajoute aucun mot absent de la page.
-2. Repère les passages que le lecteur a marqués à la main : surlignés, soulignés, encadrés, ou signalés par un trait ou un signe dans la marge. Transcris chacun mot pour mot. Si le marquage commence ou s'arrête au milieu d'une phrase, étends le passage aux limites de la phrase. Ne compte pas les mots imprimés en italique ou en gras comme des marques du lecteur.
-3. Relève le numéro de page imprimé s'il est visible.
-4. Si la photo est floue, de biais, coupée, ou si ce n'est pas une page de texte, dis-le dans "remarque" et mets "lisible": false si le texte ne peut pas être transcrit de façon fiable.
-
-Réponds uniquement par un objet JSON de cette forme :
-{"lisible":true,"page":"numéro imprimé, ou chaîne vide","passagesMarques":[{"texte":"passage marqué, mot pour mot","marque":"surligné, souligné, encadré ou trait en marge"}],"paragraphes":["chaque paragraphe de la page, mot pour mot"],"remarque":"une phrase si la photo pose un problème, sinon chaîne vide"}`;
-}
-function validateOcr(r) {
-  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-  const str = v => typeof v === "string" ? v.trim() : "";
-  const paras = (Array.isArray(r.paragraphes) ? r.paragraphes : []).map(str).filter(Boolean).slice(0, 60);
-  const marked = (Array.isArray(r.passagesMarques) ? r.passagesMarques : [])
-    .map(m => ({ text: str(m && m.texte), mark: str(m && m.marque) })).filter(m => m.text).slice(0, 20);
-  const page = str(r.page).replace(/^p(age)?\.?\s*/i, "").slice(0, 12);
-  return { lisible: r.lisible !== false, page, marked, paras, note: str(r.remarque), used: new Set() };
-}
-function setPhotoStatus(html) { $("#photo-status").innerHTML = html; }
-function setThumb(blob) {
-  if (S.thumbUrl) { try { URL.revokeObjectURL(S.thumbUrl); } catch (_) {} S.thumbUrl = null; }
-  const img = $("#photo-thumb");
-  if (!blob) { img.hidden = true; img.removeAttribute("src"); return; }
-  try { S.thumbUrl = URL.createObjectURL(blob); img.src = S.thumbUrl; img.hidden = false; } catch (_) { img.hidden = true; }
-}
-function closePhoto() {
-  if (S.ocrCtl) { S.ocrCtl.abort(); S.ocrCtl = null; }
-  S.ocr = null; S.lastSel = "";
-  setThumb(null);
-  $("#photo-result").innerHTML = ""; setPhotoStatus("");
-  $("#photo-stop").hidden = true;
-  $("#photo-drop").hidden = true;
-  $("#photo-panel").hidden = true;
-}
-function renderOcr() {
-  const o = S.ocr, box = $("#photo-result");
-  if (!o) { box.innerHTML = ""; return; }
-  const pageTxt = o.page ? ` · p. ${esc(o.page)}` : "";
-  const picks = o.marked.length ? `
-    <p class="label">Passages marqués${pageTxt}</p>
-    <ul class="picks">${o.marked.map((m, i) => `
-      <li class="pick">
-        <blockquote><span class="hl">${esc(m.text)}</span></blockquote>
-        <div class="pick-meta"><span>${esc(m.mark || "marqué")}</span>${o.used.has("m" + i)
-          ? '<span class="used">Repris</span>'
-          : `<button class="link" type="button" data-pick="m${i}">Reprendre comme citation</button>`}</div>
-      </li>`).join("")}</ul>` : "";
-  const paras = o.paras.length ? `
-    <details class="transcript"${o.marked.length ? "" : " open"}>
-      <summary>Texte complet de la page${o.marked.length ? "" : pageTxt}</summary>
-      <div class="transcript-body">
-        <p class="help">Touchez « Reprendre ce paragraphe », ou sélectionnez une phrase du doigt puis touchez « Reprendre la sélection ».</p>
-        <div class="transcript-text" id="photo-text">${o.paras.map((p, i) => `
-          <div class="para"><p>${esc(p)}</p>${o.used.has("p" + i)
-            ? '<span class="used">Repris</span>'
-            : `<button class="link" type="button" data-pick="p${i}">Reprendre ce paragraphe</button>`}</div>`).join("")}</div>
-        <button class="btn ghost small" type="button" data-act="pick-selection">Reprendre la sélection</button>
-      </div>
-    </details>` : "";
-  const note = o.note ? `<p class="caution">${esc(o.note)}</p>` : "";
-  box.innerHTML = picks + paras + note;
-}
-function useOcrText(text, key) {
-  const ta = $("#q-text");
-  ta.value = text; ta.dispatchEvent(new Event("input", { bubbles: true }));
-  if (S.ocr && S.ocr.page) $("#q-page").value = S.ocr.page;
-  if (key && S.ocr) { S.ocr.used.add(key); renderOcr(); }
-  $("#mc-error").textContent = "";
-  setPhotoStatus("Passage repris ci-dessous. Relisez-le, corrigez si besoin, puis touchez « Ajouter ».");
-  ta.scrollIntoView({ block: "center", behavior: "smooth" });
-  setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (_) {} }, 300);
-}
-function ocrStatus(o) {
-  if (!o.lisible && !o.paras.length && !o.marked.length) return "Le texte n'a pas pu être lu de façon fiable. Reprenez la photo de face, bien éclairée, avec une seule page dans le cadre.";
-  if (o.marked.length) return `${o.marked.length > 1 ? `${o.marked.length} passages marqués trouvés` : "Un passage marqué trouvé"}. Touchez celui à garder${o.paras.length ? ", ou ouvrez le texte complet" : ""}.`;
-  return "Aucun passage marqué sur cette page. Choisissez un paragraphe ou sélectionnez une phrase dans le texte transcrit.";
-}
-async function runOcr(file) {
-  const c = S.composer, b = c && S.books.get(c.bookId);
-  if (!b || !file) return;
-  if (S.ocrCtl) S.ocrCtl.abort();
-  const ctl = new AbortController(); S.ocrCtl = ctl;
-  S.ocr = null; S.lastSel = ""; renderOcr();
-  $("#photo-panel").hidden = false; $("#photo-stop").hidden = false; $("#photo-drop").hidden = true;
-  setPhotoStatus(`<span class="pulse" aria-hidden="true"></span>Préparation de la photo…`);
-  const img = await prepareImage(file);
-  if (ctl.signal.aborted) return;
-  setThumb(img);
-  const queueIt = async () => {
-    await enqueue({ type: "ocr", bookId: c.bookId, blob: img });
-    setPhotoStatus("Pas de réseau : la photo est gardée et l'IA la lira dès le retour de la connexion. Vous retrouverez la page dans la fiche, rubrique « Pages photographiées à trier ».");
-  };
-  if (!curKey()) {
-    S.ocrCtl = null; $("#photo-stop").hidden = true;
-    setPhotoStatus(`${esc(ERR.no_key)} <button class="link" type="button" data-act="settings">Ouvrir les réglages</button>`);
-    return;
-  }
-  const mInfo = (S.ai.lists[S.ai.provider] || []).find(x => x.id === curModel());
-  if (mInfo && mInfo.vision === false) {
-    S.ocrCtl = null; $("#photo-stop").hidden = true;
-    setPhotoStatus(`Le modèle ${esc(curModel())} ne lit pas les images. Choisissez-en un autre dans les réglages. <button class="link" type="button" data-act="settings">Ouvrir les réglages</button>`);
-    return;
-  }
-  if (!navigator.onLine) { S.ocrCtl = null; $("#photo-stop").hidden = true; await queueIt(); return; }
-  setPhotoStatus(`<span class="pulse" aria-hidden="true"></span>${esc(AI())} lit la page et cherche vos passages soulignés ou surlignés. Comptez de dix secondes à une minute.`);
-  try {
-    const r = await askAI(ocrPrompt(b), { images: [img], signal: ctl.signal, maxTokens: 6000 });
-    if (S.ocrCtl !== ctl) return;
-    const o = validateOcr(r);
-    if (!o) throw { code: "invalid_json" };
-    S.ocr = o; renderOcr();
-    setPhotoStatus(ocrStatus(o));
-  } catch (e) {
-    if (S.ocrCtl !== ctl) return;
-    if (e && e.code === "offline") await queueIt();
-    else setPhotoStatus(e && e.code === "cancelled" ? "Lecture arrêtée." : esc(errText(e)) + (needsSettings(e) ? ' <button class="link" type="button" data-act="settings">Ouvrir les réglages</button>' : ""));
-  } finally {
-    if (S.ocrCtl === ctl) { S.ocrCtl = null; $("#photo-stop").hidden = true; }
-  }
-}
-async function runOcrJob(job) {
-  const b = S.books.get(job.bookId);
-  if (!b || !job.blob) return "gone";
-  try {
-    const r = await askAI(ocrPrompt(b), { images: [job.blob], maxTokens: 6000 });
-    const o = validateOcr(r);
-    if (!o) throw { code: "invalid_json" };
-    const cur = S.books.get(job.bookId);
-    if (cur) {
-      const nb = clone(cur); nb.inbox = nb.inbox || [];
-      nb.inbox.push({ id: newId(), at: job.at, page: o.page, marked: o.marked, paras: o.paras, note: o.note });
-      await saveBook(job.bookId, nb);
-      toast(`Page lue pour « ${cur.title} » : passages à trier dans la fiche.`);
-    }
-    return "ok";
-  } catch (e) {
-    if (e && e.code === "offline") return "offline";
-    toast(`Photo pour « ${b.title} » : ${errText(e)}`);
-    return needsSettings(e) ? "nokey" : "error";
-  }
-}
-function openInbox(entryId) {
-  const b = S.books.get(S.current); if (!b) return;
-  const it = (b.inbox || []).find(x => x.id === entryId); if (!it) return;
-  openComposer("quotes", S.current);
-  S.ocr = { lisible: true, page: it.page || "", marked: it.marked || [], paras: it.paras || [], note: it.note || "", used: new Set(), fromInbox: it.id };
-  $("#photo-panel").hidden = false; $("#photo-drop").hidden = false; setThumb(null);
-  renderOcr();
-  setPhotoStatus(`Page photographiée le ${esc(fmtDate(it.at))}. ${esc(ocrStatus(S.ocr))}`);
-}
-function dropInbox(bookId, entryId) {
-  const b = S.books.get(bookId); if (!b) return;
-  const nb = clone(b); nb.inbox = (nb.inbox || []).filter(x => x.id !== entryId);
-  saveBook(bookId, nb).then(ok => ok && toast("Page retirée."));
-}
-function onPhotoChosen(e) {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if (!f) return;
-  const pf = S.photoFor;
-  const id = pf === "compose" ? (S.composer && S.composer.bookId) : (pf === "current" || !pf) ? S.current : pf;
-  if (!id || !S.books.has(id)) return;
-  if (!S.composer || S.composer.kind !== "quotes" || S.composer.bookId !== id || S.composer.editId) openComposer("quotes", id);
-  runOcr(f);
-}
-$("#photo-camera").addEventListener("change", onPhotoChosen);
-$("#photo-gallery").addEventListener("change", onPhotoChosen);
-document.addEventListener("selectionchange", () => {
-  const box = document.getElementById("photo-text");
-  const sel = window.getSelection && window.getSelection();
-  if (!box || !sel || sel.isCollapsed) return;
-  if (box.contains(sel.anchorNode) && box.contains(sel.focusNode)) {
-    const t = sel.toString().replace(/Reprendre ce paragraphe|Repris/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-    if (t) S.lastSel = t;
-  }
-});
-
 /* ---------- couvertures : Google Livres et Open Library ---------- */
-async function searchCovers(b) {
+/* Recherche libre : titre, auteur ou ISBN, sur Google Livres et Open Library. */
+async function searchCovers(q) {
   const out = [], seen = new Set();
   const add = (url, thumb, title, author, source) => {
     if (!url || seen.has(url)) return;
     seen.add(url); out.push({ url, thumb: thumb || url, title: title || "", author: author || "", source });
   };
-  const isbn = normIsbn(b.isbn), enc = encodeURIComponent;
-  const gq = isbn ? `isbn:${isbn}` : `intitle:${b.title}${b.author ? ` inauthor:${lastName(b.author)}` : ""}`;
-  const gUrl = `https://www.googleapis.com/books/v1/volumes?q=${enc(gq)}&maxResults=12&printType=books`;
+  const query = String(q || "").trim(), isbn = /^[0-9Xx\s-]{10,17}$/.test(query) ? normIsbn(query) : "", enc = encodeURIComponent;
+  if (!query) return [];
+  const gUrl = `https://www.googleapis.com/books/v1/volumes?q=${enc(isbn ? `isbn:${isbn}` : query)}&maxResults=20&printType=books`;
   const oUrl = isbn
-    ? `https://openlibrary.org/search.json?isbn=${isbn}&limit=6&fields=title,author_name,cover_i`
-    : `https://openlibrary.org/search.json?title=${enc(b.title)}${b.author ? `&author=${enc(lastName(b.author))}` : ""}&limit=12&fields=title,author_name,cover_i`;
+    ? `https://openlibrary.org/search.json?isbn=${isbn}&limit=8&fields=title,author_name,cover_i`
+    : `https://openlibrary.org/search.json?q=${enc(query)}&limit=16&fields=title,author_name,cover_i`;
   const get = u => fetch(u).then(r => r.ok ? r.json() : null);
   const [g, o] = await Promise.allSettled([get(gUrl), get(oUrl)]);
   if (g.status === "rejected" && o.status === "rejected") throw { code: "offline" };
@@ -2302,27 +1738,96 @@ async function searchCovers(b) {
     if (d.cover_i) add(`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`, `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`, d.title, (d.author_name || [])[0], "Open Library");
   }
   const g2 = out.filter(c => c.source === "Google Livres"), o2 = out.filter(c => c.source !== "Google Livres"), mix = [];
-  for (let i = 0; mix.length < 12 && (i < g2.length || i < o2.length); i++) { if (g2[i]) mix.push(g2[i]); if (o2[i] && mix.length < 12) mix.push(o2[i]); }
+  for (let i = 0; mix.length < 18 && (i < g2.length || i < o2.length); i++) { if (g2[i]) mix.push(g2[i]); if (o2[i] && mix.length < 18) mix.push(o2[i]); }
   return mix;
 }
-async function openCoverPicker() {
+const coverQueryOf = b => normIsbn(b.isbn) || [b.title, lastName(b.author)].filter(Boolean).join(" ");
+const webSearchUrl = q => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q + " couverture livre")}`;
+function openCoverPicker() {
   const id = S.current, b = S.books.get(id);
   if (!b) return;
-  if (!navigator.onLine) { toast("La recherche de couverture demande du réseau."); return; }
-  const title = `<h2 class="sheet-title">Couverture</h2>`;
-  openActions(`${title}<p class="sheet-text"><span class="pulse" aria-hidden="true"></span>Recherche de « ${esc(b.title)} » sur Google Livres et Open Library…</p>`);
-  let list = null;
-  try { list = await searchCovers(b); } catch (_) { list = null; }
-  if ($("#m-actions").hidden || S.current !== id) return;
-  S.coverCands = list || [];
+  const q = coverQueryOf(b);
   const remove = hasCover(b) ? sheetItem("cover-remove", "Retirer la couverture", "Revenir à la reliure dessinée", "danger") : "";
-  const close = sheetItem("close-actions", "Fermer", "", "muted");
-  if (!list) { openActions(`${title}<p class="sheet-text">La recherche n'a pas abouti. Vérifiez la connexion, puis réessayez.</p>${remove}${close}`); return; }
-  openActions(`${title}${list.length
-    ? `<p class="sheet-text">Touchez la couverture de votre édition.${b.isbn ? "" : " Pour une recherche plus précise, ajoutez l'ISBN dans la fiche."}</p>
-       <div class="cover-grid">${list.map((c, i) => `<button class="cover-cand" data-cover-pick="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(c.title)}${c.author ? ` · ${esc(c.author)}` : ""}</span></button>`).join("")}</div>`
-    : `<p class="sheet-text">Aucune couverture trouvée. Ajoutez l'ISBN de votre édition (menu ⋯, Modifier la fiche) pour une recherche plus précise.</p>`}${remove}${close}`);
+  openActions(`<h2 class="sheet-title">Chercher une couverture</h2>
+    <form class="cover-q" id="cover-q-form">
+      <label class="sr" for="cover-q">Titre, auteur ou ISBN</label>
+      <input id="cover-q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(q)}" placeholder="Titre, auteur ou ISBN">
+      <button class="btn primary small" type="submit">Rechercher</button>
+    </form>
+    <div id="cover-results" aria-live="polite"></div>
+    <details class="cover-web" id="cover-web">
+      <summary>Chercher sur tout internet</summary>
+      <div class="cover-web-body">
+        <p class="sheet-text">1. Ouvrez la recherche d'images, trouvez la bonne couverture.<br>2. Touchez l'image, puis appui long : <strong>Copier l'adresse de l'image</strong>.<br>3. Revenez ici et collez l'adresse ci-dessous.</p>
+        <a class="btn ghost small" id="cover-web-link" href="${esc(webSearchUrl(b.title + (b.author ? " " + b.author : "")))}" target="_blank" rel="noopener noreferrer">Ouvrir la recherche d'images</a>
+        <form class="cover-q" id="cover-url-form">
+          <label class="sr" for="cover-url">Adresse de l'image</label>
+          <input id="cover-url" type="url" inputmode="url" autocomplete="off" placeholder="Collez l'adresse de l'image (https://…)">
+          <button class="btn primary small" type="submit">Ajouter</button>
+        </form>
+        <p class="sheet-text" id="cover-url-status" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+    ${remove}${sheetItem("close-actions", "Fermer", "", "muted")}`);
+  runCoverSearch(q);
 }
+async function runCoverSearch(q) {
+  const id = S.current, box = $("#cover-results");
+  if (!box) return;
+  if (!q.trim()) { box.innerHTML = `<p class="sheet-text">Tapez un titre, un auteur ou un ISBN.</p>`; return; }
+  if (!navigator.onLine) { box.innerHTML = `<p class="sheet-text">La recherche de couverture demande du réseau.</p>`; return; }
+  const token = S.coverSearch = (S.coverSearch || 0) + 1;
+  box.innerHTML = `<p class="sheet-text"><span class="pulse" aria-hidden="true"></span>Recherche de « ${esc(q)} » sur Google Livres et Open Library…</p>`;
+  let list = null;
+  try { list = await searchCovers(q); } catch (_) { list = null; }
+  if (token !== S.coverSearch || $("#m-actions").hidden || S.current !== id || !document.contains(box)) return;
+  S.coverCands = list || [];
+  if (!list) { box.innerHTML = `<p class="sheet-text">La recherche n'a pas abouti. Vérifiez la connexion, puis réessayez.</p>`; return; }
+  box.innerHTML = list.length
+    ? `<p class="sheet-text">Touchez la couverture de votre édition.</p>
+       <div class="cover-grid">${list.map((c, i) => `<button class="cover-cand" data-cover-pick="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(c.title)}${c.author ? ` · ${esc(c.author)}` : ""}</span></button>`).join("")}</div>`
+    : `<p class="sheet-text">Aucune couverture trouvée pour « ${esc(q)} ». Essayez avec moins de mots, l'ISBN de votre édition, ou cherchez sur tout internet ci-dessous.</p>`;
+  if (!list.length) { const d = $("#cover-web"); if (d) d.open = true; }
+}
+// Image trouvée sur internet : on la vérifie, puis on la range dans le téléphone si le site le permet.
+function loadImg(url) {
+  return new Promise((ok, ko) => {
+    const im = new Image(); im.referrerPolicy = "no-referrer";
+    const t = setTimeout(() => ko(new Error("timeout")), 15000);
+    im.onload = () => { clearTimeout(t); (im.naturalWidth > 40 && im.naturalHeight > 40) ? ok(im) : ko(new Error("small")); };
+    im.onerror = () => { clearTimeout(t); ko(new Error("image")); };
+    im.src = url;
+  });
+}
+async function addCoverFromUrl(raw) {
+  const st = $("#cover-url-status"), id = S.current;
+  const say = t => { if (st) st.textContent = t; };
+  let url = String(raw || "").trim();
+  const m = /[?&](?:imgurl|mediaurl)=([^&]+)/i.exec(url); // lien de la page Google Images ou Bing : on garde l'image elle-même
+  if (m) { try { url = decodeURIComponent(m[1]); } catch (_) {} }
+  if (/^data:image\//.test(url)) { say("Cette image est intégrée à la page : touchez-la d'abord pour l'agrandir, puis copiez son adresse."); return; }
+  if (!/^https?:\/\//i.test(url)) { say("Collez une adresse qui commence par https://"); return; }
+  url = url.replace(/^http:/i, "https:");
+  if (!navigator.onLine) { say("Il faut du réseau pour récupérer l'image."); return; }
+  say("Vérification de l'image…");
+  try { await loadImg(url); }
+  catch (_) { say("Cette adresse ne mène pas à une image. Sur l'image agrandie, choisissez bien « Copier l'adresse de l'image »."); return; }
+  if (S.current !== id) return;
+  // Si le site l'autorise, l'image est cadrée et gardée dans le téléphone, comme une photo.
+  try {
+    const res = await fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
+    if (res.ok) {
+      const blob = await res.blob();
+      if (/^image\//.test(blob.type)) { closeActions(); await saveLocalCover(id, await makeCoverImage(blob), "Internet"); return; }
+    }
+  } catch (_) {}
+  // Sinon, on garde l'adresse : l'image reste visible hors ligne grâce au cache du téléphone.
+  setCover({ url, source: "Internet" });
+}
+document.addEventListener("submit", e => {
+  if (e.target.id === "cover-q-form") { e.preventDefault(); const i = $("#cover-q"); if (i) { i.blur(); runCoverSearch(i.value); } }
+  else if (e.target.id === "cover-url-form") { e.preventDefault(); const i = $("#cover-url"); if (i) addCoverFromUrl(i.value); }
+});
 function setCover(cover) {
   const b = S.books.get(S.current); if (!b) return;
   const old = b.cover && b.cover.url;
@@ -2697,54 +2202,13 @@ $("#restore-input").addEventListener("change", async e => {
     <div class="sheet-actions"><button class="btn ghost" data-act="close-actions">Annuler</button><button class="btn primary" data-act="restore-go"${plan.writes.length ? "" : " disabled"}>${n ? `Importer ${plural(n, "fiche")}` : "Rien à importer"}</button></div>`);
 });
 
-/* ---------- réglages ---------- */
-async function saveKey() {
-  const inp = $("#api-key"), ks = $("#key-status"), pv = S.ai.provider, P = PROVIDERS[pv];
-  const v = inp.value.trim();
-  delete inp.dataset.dirty;
-  ks.dataset.locked = "1";
-  const bad = t => { ks.className = "set-status bad"; ks.textContent = t; };
-  if (!v) return bad(`Collez d'abord votre clé ${P.name}.`);
-  if (pv === "anthropic" && !/^sk-ant-/.test(v)) return bad("Cette clé ne ressemble pas à une clé Claude : elle commence d'habitude par « sk-ant- ».");
-  if (pv === "openai" && !/^sk-/.test(v)) return bad("Cette clé ne ressemble pas à une clé OpenAI : elle commence d'habitude par « sk- ».");
-  S.ai.keys[pv] = v; saveAI();
-  if (!navigator.onLine) { ks.className = "set-status"; ks.textContent = "Clé enregistrée. Elle sera vérifiée au retour du réseau."; renderAll(); return; }
-  ks.className = "set-status"; ks.innerHTML = `<span class="pulse" aria-hidden="true"></span>Vérification auprès de ${esc(P.name)}…`;
-  try {
-    const list = await listModels(pv, v);
-    S.ai.lists[pv] = list;
-    if (!S.ai.models[pv] || (list.length && !list.some(m => m.id === S.ai.models[pv]))) S.ai.models[pv] = defaultModel(pv);
-    saveAI();
-    ks.className = "set-status ok";
-    ks.textContent = list.length ? `Clé enregistrée et vérifiée : ${plural(list.length, "modèle disponible", "modèles disponibles")}.` : "Clé enregistrée et vérifiée.";
-    processQueue();
-  } catch (e) {
-    bad(`Clé enregistrée, mais la vérification a échoué : ${errText(e)}`);
-  }
-  renderAll();
-}
-$("#api-key").addEventListener("input", e => { e.target.dataset.dirty = "1"; delete $("#key-status").dataset.locked; });
-for (const r of document.querySelectorAll('input[name="provider"]')) {
-  r.addEventListener("change", () => {
-    if (!PROVIDERS[r.value]) return;
-    S.ai.provider = r.value; saveAI();
-    const inp = $("#api-key");
-    delete inp.dataset.dirty; inp.value = curKey(); inp.type = "password"; $("#key-toggle").textContent = "Afficher";
-    delete $("#key-status").dataset.locked;
-    renderAll();
-    toast(`IA choisie : ${AI()}.`);
-    processQueue();
-  });
-}
-$("#ai-model").addEventListener("change", e => { S.ai.models[S.ai.provider] = e.target.value; saveAI(); renderSettings(); toast("Modèle enregistré."); });
-
 /* ---------- menus ---------- */
 const sheetItem = (act, label, sub, cls) => `<button class="sheet-item${cls ? " " + cls : ""}" data-act="${act}"><span>${esc(label)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</span></button>`;
 function openActions(html) { $("#actions-box").innerHTML = html; openModal("#m-actions"); }
 function closeActions() { closeModal("#m-actions"); S.restore = null; }
 function homeMenu() {
   const it = [`<h2 class="sheet-title">Cahier de lecture</h2>`];
-  it.push(sheetItem("settings", "Réglages", curKey() ? `${AI()} pour les photos · données, installation` : "IA pour les photos de pages, données, installation"));
+  it.push(sheetItem("settings", "Réglages", "Données, installation, partage"));
   it.push(sheetItem("share-all", "Partager le cahier en Word", "Toutes les fiches, un sommaire et les thèmes croisés"));
   it.push(sheetItem("export", "Exporter en Markdown", "Texte simple, lisible partout"));
   it.push(sheetItem("backup", "Sauvegarder le cahier", "Un fichier .json à garder en lieu sûr"));
@@ -2772,7 +2236,6 @@ async function deleteBook(id) {
     if (cv && cv.url) forgetCover(cv.url);
     if (cv && cv.local) await dropLocalCover(id);
     for (const k of KINDS.concat("idea")) draftDel(id, k);
-    for (const j of S.jobs.filter(x => x.bookId === id)) await dropJob(j.id);
     closeActions();
     const bt = S.backTo || { view: "home" };
     S.current = null;
@@ -2783,7 +2246,7 @@ async function deleteBook(id) {
   } catch (_) { toast("La suppression a échoué. Recommencez."); }
 }
 async function shareApp() {
-  const data = { title: "Cahier de lecture", text: "Mon cahier de lecture sur téléphone : citations, notes, idée maîtresse et couverture de chaque livre, et lecture des photos de pages par l'IA de votre choix si on le souhaite. Fonctionne hors ligne, sur Android et iPhone. Chacun a son propre cahier, privé.", url: APP_URL };
+  const data = { title: "Cahier de lecture", text: "Mon cahier de lecture sur téléphone : citations et notes dictées ou recopiées, idée maîtresse et couverture de chaque livre. Fonctionne hors ligne, sur Android et iPhone. Chacun a son propre cahier, privé.", url: APP_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Lien copié : collez-le dans un message."); }
   catch (_) { toast(`Lien de l'application : ${APP_URL}`); }
@@ -2828,7 +2291,6 @@ document.addEventListener("keydown", e => {
   const lab = e.target.closest && e.target.closest("label[role=button]");
   if (lab && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
-    if (lab.dataset.photoFor) S.photoFor = lab.dataset.photoFor;
     const input = document.getElementById(lab.htmlFor);
     if (input) input.click();
   }
@@ -2838,13 +2300,9 @@ $(".tabs").addEventListener("keydown", e => {
   const i = KINDS.indexOf(S.tab), j = (i + (e.key === "ArrowRight" ? 1 : KINDS.length - 1)) % KINDS.length;
   S.tab = KINDS[j]; renderBook(); $("#tab-" + S.tab).focus();
 });
-document.addEventListener("click", e => {
-  const lab = e.target.closest("[data-photo-for]");
-  if (lab) S.photoFor = lab.dataset.photoFor;
-}, true);
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-open],[data-act],[data-status],[data-theme-open],[data-edit],[data-del],[data-kw],[data-tab],[data-pick],[data-nav],[data-compose],[data-set-status],[data-inbox],[data-inbox-drop],[data-layout],[data-cover-pick]");
+  const el = e.target.closest("[data-open],[data-act],[data-status],[data-theme-open],[data-edit],[data-del],[data-kw],[data-tab],[data-nav],[data-compose],[data-set-status],[data-layout],[data-cover-pick]");
   if (!el) return;
   if (el.dataset.open) { closeActions(); if (S.composer) closeComposer(); openBook(el.dataset.open); return; }
   if (el.dataset.nav) { go(el.dataset.nav); return; }
@@ -2855,17 +2313,8 @@ document.addEventListener("click", e => {
   if (el.dataset.tab) { S.tab = el.dataset.tab; renderBook(); return; }
   if (el.dataset.edit) { const [k, id] = el.dataset.edit.split(":"); openComposer(k, S.current, id); return; }
   if (el.dataset.del) { const [k, id] = el.dataset.del.split(":"); armOrRun(el, () => deleteItem(k, id)); return; }
-  if (el.dataset.inbox) { openInbox(el.dataset.inbox); return; }
   if (el.dataset.layout) { S.layout = el.dataset.layout === "shelf" ? "shelf" : "cards"; LS.set("cahier.layout", S.layout); renderHome(); return; }
   if (el.dataset.coverPick !== undefined) { const c = S.coverCands[+el.dataset.coverPick]; if (c) setCover({ url: c.url, source: c.source }); return; }
-  if (el.dataset.inboxDrop) { const id = el.dataset.inboxDrop; armOrRun(el, () => dropInbox(S.current, id), "Confirmer"); return; }
-  if (el.dataset.pick) {
-    const key = el.dataset.pick, i = +key.slice(1), o = S.ocr;
-    if (!o) return;
-    const text = key[0] === "m" ? (o.marked[i] || {}).text : o.paras[i];
-    if (text) useOcrText(text, key);
-    return;
-  }
   switch (el.dataset.act) {
     case "add": openBookForm(null); break;
     case "close-book": closeBookForm(); break;
@@ -2887,17 +2336,6 @@ document.addEventListener("click", e => {
     }
     case "theme-cancel": LS.del("cahier.draft.theme." + S.themeOpen); S.themeEdit = null; renderTheme(); break;
     case "cover-search": closeActions(); openCoverPicker(); break;
-    case "photo-stop": if (S.ocrCtl) S.ocrCtl.abort(); break;
-    case "photo-close": closePhoto(); break;
-    case "inbox-drop-current": {
-      const o = S.ocr, c = S.composer;
-      if (o && o.fromInbox && c) { dropInbox(c.bookId, o.fromInbox); closePhoto(); }
-      break;
-    }
-    case "pick-selection":
-      if (S.lastSel) useOcrText(S.lastSel, null);
-      else setPhotoStatus("Sélectionnez d'abord une phrase dans le texte transcrit, en maintenant le doigt dessus.");
-      break;
     case "share-all": closeActions(); saveFile(`Cahier de lecture - ${todayISO()}.docx`, libraryDocx, "share"); break;
     case "share-book": {
       const b = S.books.get(S.current);
@@ -2917,27 +2355,6 @@ document.addEventListener("click", e => {
     case "cover": closeActions(); openCoverMenu(); break;
     case "cover-remove": setCover(null); break;
     case "share-app": closeActions(); shareApp(); break;
-    case "key-save": saveKey(); break;
-    case "key-toggle": {
-      const inp = $("#api-key"), show = inp.type === "password";
-      inp.type = show ? "text" : "password"; el.textContent = show ? "Masquer" : "Afficher";
-      break;
-    }
-    case "key-clear": armOrRun(el, () => {
-      delete S.ai.keys[S.ai.provider]; delete S.ai.lists[S.ai.provider]; saveAI(); $("#api-key").value = ""; delete $("#key-status").dataset.locked;
-      renderAll(); toast("Clé effacée de ce téléphone.");
-    }, "Confirmer l'effacement"); break;
-    case "queue-run":
-      if (!S.jobs.length) toast("Aucune demande en attente.");
-      else if (!curKey()) toast(ERR.no_key);
-      else if (!navigator.onLine) toast("Toujours pas de réseau. Les demandes partiront dès son retour.");
-      else processQueue();
-      break;
-    case "queue-clear": armOrRun(el, async () => {
-      for (const j of [...S.jobs]) await dropJob(j.id);
-      renderAll(); toast("File vidée.");
-    }, "Confirmer"); break;
-    case "copy-ask": copyFrom(el, $("#research-ask"), "Copier la demande"); break;
   }
 });
 
