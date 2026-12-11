@@ -81,6 +81,30 @@ avec un aperçu sous le champ pendant que vous parlez. Touchez à nouveau pour a
 - Sans micro affiché (navigateur sans dictée), le micro du clavier du téléphone fonctionne aussi.
 - La dictée remplace l'ancienne lecture des photos de pages par une IA, retirée en version 2.2.0.
 
+## Journal et étiquettes
+
+L'onglet **Journal**, dans la barre du bas, réunit toutes vos citations et notes, tous livres confondus,
+de la plus récente à la plus ancienne et par mois, comme les pages d'un carnet.
+
+- Cherchez un mot, un titre ou une étiquette dans le champ de recherche.
+- Filtrez par **Citations** ou **Notes**, ou touchez une étiquette pour ne voir qu'elle.
+- Touchez le titre d'un livre pour ouvrir sa fiche, ou le crayon pour modifier l'entrée.
+
+Chaque citation et chaque note peut recevoir des **étiquettes** (« à citer », « mémoire », « à creuser »…),
+séparées par des virgules. Les étiquettes déjà utilisées s'affichent sous le champ : un toucher les ajoute.
+
+## Apparence
+
+Dans **Réglages**, rubrique **Apparence** : **Noyer** (sombre, pour le soir), **Papier** (clair, crème et encre,
+pour lire de jour ou dehors), ou **Selon le téléphone**.
+
+## Sauvegarde
+
+Menu **⋯** ou **Réglages** : **Sauvegarder le cahier** enregistre un petit fichier `.json` dans vos téléchargements.
+Gardez-le ailleurs (Drive, mail). Les Réglages indiquent la date de la dernière sauvegarde.
+Si vous avez écrit depuis plus de sept jours sans sauvegarder, l'accueil vous le rappelle,
+avec un bouton **Sauvegarder maintenant** (ou **Plus tard**, qui le remet à trois jours).
+
 ## Hors ligne
 
 - Tout ce que vous écrivez est enregistré dans le téléphone, avec ou sans réseau.

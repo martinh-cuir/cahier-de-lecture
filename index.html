@@ -6,7 +6,18 @@
 <title>Cahier de lecture</title>
 <meta name="description" content="Vos lectures, citations et notes, avec l'idée maîtresse de chaque livre. Dictée, couvertures, fonctionne hors ligne.">
 <meta name="theme-color" content="#160F0B">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>
+/* Apparence choisie dans les Réglages : noyer (sombre), papier (clair) ou selon le téléphone. */
+(function () {
+  var pref = "walnut";
+  try { pref = localStorage.getItem("cahier.theme") || "walnut"; } catch (e) {}
+  var light = pref === "paper" || (pref === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.setAttribute("data-theme", light ? "paper" : "walnut");
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", light ? "#EFE6D4" : "#160F0B");
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cahier">
@@ -321,7 +332,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 
 /* ---------- barres du bas ---------- */
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper-deep);border-top:1px solid var(--gild);padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -10px 24px -16px rgba(0,0,0,.9)}
-.bar-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+.bar-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:end;gap:4px}
 .nav-item{background:none;border:0;color:var(--ink-soft);font-family:var(--f-sc);font-size:var(--s-xs);font-weight:700;letter-spacing:.04em;display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;cursor:pointer;transition:color 160ms}
 .nav-item .ico{width:25px;height:25px}
 .nav-item[aria-current="page"]{color:var(--brass)}
@@ -449,6 +460,56 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 .idea-row .link{display:inline-flex;align-items:center;min-height:44px}
 .cover-wait{display:flex;align-items:center;gap:.6rem}
 
+
+/* ---------- mode papier (au choix, Réglages > Apparence) ---------- */
+/* Un carnet crème à l'encre brune, pour lire de jour ou en plein soleil. Reliures et rayonnage restent en bois et cuir. */
+:root[data-theme="paper"]{
+  --paper:#F3ECDD; --paper-deep:#E8DEC9; --card:#FBF7EE; --card-2:#FFFDF8;
+  --ink:#2B2118; --ink-soft:#6B5C49;
+  --brass:#8A6420; --brass-hi:#B48D40; --brass-lo:#8A6420; --brass-ink:#FFF9EC;
+  --gild:rgba(138,100,32,.32); --gild-soft:rgba(138,100,32,.15);
+  --field:#BBA57C;
+  --lamp:#DCEBE1; --lamp-ink:#1F4D3A;
+  --danger:#A3362A; --warn:#8A5A12; --warn-tint:#F4E5C2;
+  --mark:rgba(222,176,58,.38);
+  --scrim:rgba(43,33,24,.45);
+  --shadow:0 1px 0 rgba(90,70,40,.12), 0 12px 24px -18px rgba(60,40,20,.45);
+  color-scheme:light;
+}
+:root[data-theme="paper"] body{background:radial-gradient(130% 55% at 50% -12%, rgba(180,141,64,.12), transparent 62%), var(--paper);background-color:var(--paper)}
+:root[data-theme="paper"] .icon-btn{background:rgba(255,253,248,.7);border-color:rgba(138,100,32,.4)}
+:root[data-theme="paper"] .current{background:linear-gradient(180deg,#FFFDF8,#F8F1E3)}
+:root[data-theme="paper"] .chip{background:rgba(255,253,248,.7);border-color:rgba(138,100,32,.35)}
+:root[data-theme="paper"] .fchip{border-color:rgba(138,100,32,.4)}
+:root[data-theme="paper"] .nav-add{border-color:#8A6420;box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 8px 18px -8px rgba(60,40,20,.5), 0 0 0 5px var(--paper-deep)}
+:root[data-theme="paper"] .mic[aria-pressed="true"]{color:#FFF9EC}
+:root[data-theme="paper"] .act:hover{background:rgba(138,100,32,.08)}
+
+/* ---------- journal : toutes les citations et notes, comme les pages d'un carnet ---------- */
+.j-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.j-filters::-webkit-scrollbar{display:none}
+.j-tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.j-tags::-webkit-scrollbar{display:none}
+.j-tags .fchip{min-height:34px;font-size:var(--s-xs)}
+.j-month{font-family:var(--f-sc);font-weight:700;font-size:var(--s-sm);letter-spacing:.06em;color:var(--brass);margin:26px 0 0;padding-bottom:6px;border-bottom:1px solid var(--gild)}
+.j-list{list-style:none;margin:0;padding:0;max-width:700px}
+.j-item{padding:16px 0 10px;border-bottom:1px solid var(--gild-soft);display:grid;gap:7px;min-width:0}
+.j-kind{font-family:var(--f-sc);font-size:var(--s-xs);letter-spacing:.05em;color:var(--ink-soft);margin:0}
+.j-kind b{color:var(--brass);font-weight:700}
+.j-book{background:none;border:0;padding:0;font:inherit;font-family:var(--f-read);font-style:italic;font-size:var(--s-sm);color:var(--ink-soft);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--gild);text-underline-offset:3px}
+.j-book:hover{color:var(--ink)}
+.j-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tagrow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--f-ui);font-size:var(--s-xs);font-weight:500;padding:.15rem .6rem;min-height:30px;border-radius:999px;border:1px solid var(--gild);background:transparent;color:var(--brass);cursor:pointer;display:inline-flex;align-items:center}
+.tag::before{content:"#";opacity:.6;margin-right:1px}
+.tag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag-pick:empty{display:none}
+.tag-pick .help{margin-right:2px}
+/* ---------- rappel de sauvegarde ---------- */
+.backup-nudge{margin:0 0 18px;padding:12px 14px;border-radius:8px;background:var(--warn-tint);display:grid;gap:8px;max-width:640px;box-shadow:inset 0 0 0 1px var(--gild)}
+.backup-nudge p{margin:0;font-size:var(--s-sm)}
+.backup-nudge .set-actions{gap:4px 16px}
+.theme-pick{display:flex;flex-wrap:wrap;gap:6px}
 /* ---------- dictée ---------- */
 /* Un micro dans le coin de chaque champ d'écriture : on lit à voix haute, le texte s'ajoute à la fin du champ. */
 .dict{position:relative;display:block;min-width:0}
@@ -484,6 +545,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
       <div><p>Le stockage du téléphone n'est pas accessible : vos fiches ne pourront pas être enregistrées. Vérifiez que Chrome n'est pas en navigation privée, puis rouvrez l'application.</p></div>
     </div>
 
+    <div id="backup-nudge"></div>
     <section id="current" aria-label="Ma lecture en cours"></section>
 
     <div class="toolbar" id="toolbar" hidden>
@@ -525,6 +587,29 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <div id="themes-list"></div>
   </main>
 
+  <!-- ======================= JOURNAL ======================= -->
+  <main id="v-journal" hidden>
+    <header class="masthead">
+      <div>
+        <h1 class="brand">Journal</h1>
+        <p class="tally" id="journal-tally"></p>
+      </div>
+    </header>
+    <div class="toolbar" id="j-toolbar">
+      <div class="searchrow">
+        <label class="sr" for="j-search">Chercher dans les citations et les notes</label>
+        <input id="j-search" type="search" placeholder="Un mot, un livre, une étiquette…" autocomplete="off">
+      </div>
+      <div class="j-filters" role="group" aria-label="Type">
+        <button class="fchip" data-jkind="all" aria-pressed="true">Tout<span class="n" id="jc-all"></span></button>
+        <button class="fchip" data-jkind="quotes" aria-pressed="false">Citations<span class="n" id="jc-quotes"></span></button>
+        <button class="fchip" data-jkind="notes" aria-pressed="false">Notes<span class="n" id="jc-notes"></span></button>
+      </div>
+      <div class="j-tags" id="j-tags" role="group" aria-label="Étiquettes"></div>
+    </div>
+    <div id="journal-list"></div>
+  </main>
+
   <section class="detail" id="v-theme" hidden aria-label="Thème">
     <div class="topbar"><button class="back" data-act="back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Thèmes</span></button></div>
     <div id="theme-body"></div>
@@ -536,9 +621,20 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
     <div class="settings">
       <h1 class="brand">Réglages</h1>
 
+      <section class="set-card" aria-labelledby="set-look-title">
+        <h2 id="set-look-title">Apparence</h2>
+        <p class="help">Noyer, sombre, pour lire le soir. Papier, clair, pour lire de jour ou dehors. Ou selon le réglage du téléphone.</p>
+        <div class="theme-pick" role="group" aria-label="Apparence">
+          <button class="fchip" type="button" data-theme-pref="walnut" aria-pressed="false">Noyer</button>
+          <button class="fchip" type="button" data-theme-pref="paper" aria-pressed="false">Papier</button>
+          <button class="fchip" type="button" data-theme-pref="auto" aria-pressed="false">Selon le téléphone</button>
+        </div>
+      </section>
+
       <section class="set-card" aria-labelledby="set-data-title">
         <h2 id="set-data-title">Vos données</h2>
         <p class="help">Vos fiches sont enregistrées dans ce téléphone, et nulle part ailleurs. Sauvegardez régulièrement. Une sauvegarde se restaure ici, sur un autre téléphone (Android ou iPhone) ou dans le Cahier de lecture de Claude.</p>
+        <p class="set-status" id="backup-status"></p>
         <p class="set-status" id="persist-status"></p>
         <div class="set-actions">
           <button class="btn ghost small" type="button" data-act="backup">Sauvegarder le cahier</button>
@@ -592,8 +688,10 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 <nav class="bottombar" id="nav-main" aria-label="Navigation">
   <div class="bar-inner">
     <button class="nav-item" data-nav="home" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h12.5V18H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21h11v-3"/><path d="M8.5 8h6M8.5 11h4"/></svg><span>Cahier</span></button>
+    <button class="nav-item" data-nav="journal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10.5A1.5 1.5 0 0 1 19 5v14.5a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg><span>Journal</span></button>
     <div class="nav-add-wrap"><button class="nav-add" id="nav-add" data-act="add" aria-label="Ajouter un livre"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="nav-add-label" aria-hidden="true">Livre</span></div>
     <button class="nav-item" data-nav="themes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8.2 6.7l7.5-.4M7.1 9.1l3.8 6.8M16.9 8.6l-3.8 7.3"/></svg><span>Thèmes</span></button>
+    <button class="nav-item" data-nav="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Réglages</span></button>
   </div>
 </nav>
 <nav class="bottombar actionbar" id="nav-book" aria-label="Ajouter à la fiche" hidden>
@@ -687,6 +785,9 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
           <label class="sr" for="q-comment">Votre commentaire</label>
           <input id="q-comment" placeholder="Votre commentaire" autocomplete="off">
         </div>
+        <label class="sr" for="q-tags">Étiquettes</label>
+        <input id="q-tags" placeholder="Étiquettes (à citer, mémoire…)" autocomplete="off">
+        <div class="tag-pick" data-tags-for="q-tags"></div>
       </div>
       <div class="grp" id="grp-notes" hidden>
         <label class="label" for="n-text">Note</label>
@@ -695,6 +796,9 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
           <label class="sr" for="n-page">Page</label>
           <input id="n-page" class="page" placeholder="p." autocomplete="off">
         </div>
+        <label class="sr" for="n-tags">Étiquettes</label>
+        <input id="n-tags" placeholder="Étiquettes (à creuser, objection…)" autocomplete="off">
+        <div class="tag-pick" data-tags-for="n-tags"></div>
       </div>
       <div class="grp" id="grp-sources" hidden>
         <label class="label" for="s-label">Origine</label>
@@ -945,6 +1049,7 @@ const S = {
   status: "all", query: "", sort: LS.get("cahier.sort") || "recent", tab: "quotes", ideaOpen: false,
   composer: null, bookEdit: null, dateTouched: false,
   restore: null,
+  jKind: "all", jTag: "", jQuery: "",
   layout: LS.get("cahier.layout") === "shelf" ? "shelf" : "cards", coverCands: [], lastView: null, lastFocus: null,
   ideaEdit: null, themeEdit: null, coverData: new Map(), coverUrls: new Map()
 };
@@ -1215,6 +1320,7 @@ function renderHome() {
   const has = S.ready && books.length > 0;
   $("#toolbar").hidden = !has;
   $("#current").innerHTML = has ? currentHTML() : "";
+  $("#backup-nudge").innerHTML = has ? backupNudgeHTML() : "";
   const counts = { all: books.length, "en-cours": 0, lu: 0, "a-lire": 0 };
   for (const b of books) if (counts[b.status] != null) counts[b.status]++;
   for (const k of Object.keys(counts)) $("#c-" + k).textContent = String(counts[k]);
@@ -1299,9 +1405,11 @@ function itemHTML(kind, it) {
   if (kind === "quotes") return `<li class="item">
       <blockquote><span class="hl">${esc(it.text)}</span></blockquote>
       ${it.comment ? `<p class="q-comment">${esc(it.comment)}</p>` : ""}
+      ${tagsHTML(it)}
       <div class="item-foot"><div class="item-meta">${page}${date}</div>${actions}</div></li>`;
   if (kind === "notes") return `<li class="item">
       <p class="text">${esc(it.text)}</p>
+      ${tagsHTML(it)}
       <div class="item-foot"><div class="item-meta">${page}${date}</div>${actions}</div></li>`;
   const safeUrl = /^https?:\/\//i.test(it.url || "") ? it.url : "";
   const long = (it.text || "").length > 280;
@@ -1321,7 +1429,7 @@ function renderBook() {
   if (!b) { if (S.ready) { S.view = "home"; S.current = null; renderAll(); } return; }
   const t = TYPES[b.type] || TYPES.autre;
   const bt = S.backTo || { view: "home" };
-  $("#back").textContent = bt.view === "theme" ? bt.theme : bt.view === "themes" ? "Thèmes" : "Cahier";
+  $("#back").textContent = bt.view === "theme" ? bt.theme : bt.view === "themes" ? "Thèmes" : bt.view === "journal" ? "Journal" : "Cahier";
   const pubTxt = pubLabel(b.published);
   $("#d-head").innerHTML = `
     <div class="garde">
@@ -1413,6 +1521,10 @@ function wireThemeEditor() {
   grow();
 }
 function renderSettings() {
+  const tp = themePref();
+  for (const el of document.querySelectorAll("[data-theme-pref]")) el.setAttribute("aria-pressed", String(el.dataset.themePref === tp));
+  const lb = LS.get("cahier.lastBackup");
+  $("#backup-status").textContent = lb ? `Dernière sauvegarde : ${fmtDate(lb)}${daysSince(lb) >= 1 ? ` (il y a ${plural(daysSince(lb), "jour")})` : " (aujourd'hui)"}.` : "Aucune sauvegarde faite depuis ce téléphone.";
   $("#persist-status").textContent = S.persisted === true ? "Stockage protégé : le téléphone ne l'effacera pas pour libérer de la place."
     : S.persisted === false ? "Stockage non protégé : installez l'application pour que le téléphone ne l'efface pas en cas de manque de place." : "";
   $("#install-btn").hidden = !S.installEvt || isStandalone();
@@ -1428,14 +1540,15 @@ function renderAll() {
   $("#v-theme").hidden = v !== "theme";
   $("#v-book").hidden = v !== "book";
   $("#v-settings").hidden = v !== "settings";
+  $("#v-journal").hidden = v !== "journal";
   if (S.lastView !== v) {
-    const el = $({ home: "#v-home", themes: "#v-themes", theme: "#v-theme", book: "#v-book", settings: "#v-settings" }[v]);
+    const el = $({ home: "#v-home", themes: "#v-themes", theme: "#v-theme", book: "#v-book", settings: "#v-settings", journal: "#v-journal" }[v]);
     if (el) { el.classList.remove("view-enter"); void el.offsetWidth; el.classList.add("view-enter"); }
     S.lastView = v;
   }
   $("#nav-main").hidden = v === "book";
   $("#nav-book").hidden = v !== "book";
-  const tab = v === "themes" || v === "theme" ? "themes" : "home";
+  const tab = v === "themes" || v === "theme" ? "themes" : v === "journal" ? "journal" : v === "settings" ? "settings" : "home";
   for (const el of document.querySelectorAll("[data-nav]")) {
     if (el.dataset.nav === tab) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
   }
@@ -1444,6 +1557,7 @@ function renderAll() {
   else if (v === "themes") renderThemes();
   else if (v === "theme") { renderTheme(); wireThemeEditor(); }
   else if (v === "settings") renderSettings();
+  else if (v === "journal") renderJournal();
   else renderBook();
 }
 
@@ -1608,8 +1722,8 @@ function setStatus(id, st) {
 
 /* ---------- fenêtre d'écriture et brouillons ---------- */
 const FORMS = {
-  quotes:  { fields: { text: "#q-text", page: "#q-page", comment: "#q-comment" }, title: "Nouvelle citation", editTitle: "Modifier la citation", required: "Recopiez la citation avant de l'ajouter.", added: "Citation ajoutée" },
-  notes:   { fields: { text: "#n-text", page: "#n-page" }, title: "Nouvelle note", editTitle: "Modifier la note", required: "Écrivez la note avant de l'ajouter.", added: "Note ajoutée" },
+  quotes:  { fields: { text: "#q-text", page: "#q-page", comment: "#q-comment", tags: "#q-tags" }, title: "Nouvelle citation", editTitle: "Modifier la citation", required: "Recopiez la citation avant de l'ajouter.", added: "Citation ajoutée" },
+  notes:   { fields: { text: "#n-text", page: "#n-page", tags: "#n-tags" }, title: "Nouvelle note", editTitle: "Modifier la note", required: "Écrivez la note avant de l'ajouter.", added: "Note ajoutée" },
   sources: { fields: { label: "#s-label", url: "#s-url", text: "#s-text" }, title: "Nouvelle source", editTitle: "Modifier la source", required: "Collez ou dictez l'extrait qui compte dans cette source.", added: "Source ajoutée" }
 };
 const draftKey = (bookId, kind) => `cahier.draft.${bookId}.${kind}`;
@@ -1633,7 +1747,7 @@ function openComposer(kind, bookId, editId) {
   let restored = false;
   if (editId) {
     const it = (b[kind] || []).find(x => x.id === editId);
-    if (it) for (const [k, sel] of Object.entries(f.fields)) $(sel).value = it[k] || "";
+    if (it) for (const [k, sel] of Object.entries(f.fields)) $(sel).value = Array.isArray(it[k]) ? it[k].join(", ") : (it[k] || "");
   } else {
     const d = draftGet(bookId, kind);
     if (hasText(d)) { for (const [k, sel] of Object.entries(f.fields)) $(sel).value = d[k] || ""; restored = true; }
@@ -1643,6 +1757,7 @@ function openComposer(kind, bookId, editId) {
   $("#mc-book").textContent = b.title;
   $("#mc-draft").hidden = !restored;
   $("#mc-error").textContent = "";
+  renderTagPick();
   openModal("#m-compose");
   $("#m-compose .modal-box").scrollTop = 0;
   for (const ta of document.querySelectorAll("#grp-" + kind + " textarea")) autosize(ta);
@@ -1679,6 +1794,7 @@ $("#compose-form").addEventListener("submit", e => {
   if (!c) return;
   const f = FORMS[c.kind], vals = readComposer();
   for (const k of Object.keys(vals)) vals[k] = vals[k].trim();
+  if ("tags" in vals) vals.tags = parseThemes(vals.tags);
   if (!vals.text) { $("#mc-error").textContent = f.required; $(f.fields.text).focus(); return; }
   if (vals.text.length > 20000) { $("#mc-error").textContent = "Ce texte est trop long. Gardez l'essentiel (20 000 caractères au plus)."; return; }
   const b = S.books.get(c.bookId);
@@ -1905,6 +2021,7 @@ function bookXml(b, single) {
       const m = [it.page ? `p. ${cleanPage(it.page)}` : "", it.at ? `relevée le ${fmtDate(it.at)}` : ""].filter(Boolean).join(" · ");
       if (m) x.push(wPara("QuoteMeta", m));
       if (it.comment) x.push(wLabelled("Comment", "Commentaire : ", it.comment));
+      if ((it.tags || []).length) x.push(wPara("QuoteMeta", "Étiquettes : " + it.tags.join(", ")));
     }
   }
   if (n.length) {
@@ -2032,7 +2149,7 @@ const MIME = { docx: DOCX_MIME, md: "text/markdown", json: "application/json" };
 // Partage par le menu du téléphone quand il accepte ce type de fichier (toujours tenté sur iPhone), sinon enregistrement dans Téléchargements.
 async function saveFile(filename, build, mode) {
   let data;
-  try { data = build(); } catch (_) { toast("Le fichier n'a pas pu être préparé."); return; }
+  try { data = build(); } catch (_) { toast("Le fichier n'a pas pu être préparé."); return false; }
   const ext = filename.split(".").pop();
   const type = MIME[ext] || "application/octet-stream";
   const blob = data instanceof Blob ? data : new Blob([data], { type });
@@ -2041,9 +2158,9 @@ async function saveFile(filename, build, mode) {
       const file = new File([blob], filename, { type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: filename });
-        return;
+        return true;
       }
-    } catch (e) { if (e && e.name === "AbortError") return; }
+    } catch (e) { if (e && e.name === "AbortError") return false; }
   }
   try {
     const url = URL.createObjectURL(blob);
@@ -2052,7 +2169,8 @@ async function saveFile(filename, build, mode) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     toast(`« ${filename} » est enregistré dans vos téléchargements.`);
-  } catch (_) { toast("Le fichier n'a pas pu être enregistré."); }
+    return true;
+  } catch (_) { toast("Le fichier n'a pas pu être enregistré."); return false; }
 }
 
 /* ---------- export Markdown ---------- */
@@ -2068,9 +2186,9 @@ function toMarkdown() {
     if (ip.length) out.push(``, `### Idée maîtresse`, ``, `**${ip[0]}**`, ...ip.slice(1).flatMap(x => [``, x]));
     if ((b.quotes || []).length) {
       out.push(``, `### Citations`);
-      for (const q of b.quotes) { out.push(``, ...String(q.text).split("\n").map(l => `> ${l}`)); if (q.page) out.push(`> (p. ${cleanPage(q.page)})`); if (q.comment) out.push(``, q.comment); }
+      for (const q of b.quotes) { out.push(``, ...String(q.text).split("\n").map(l => `> ${l}`)); if (q.page) out.push(`> (p. ${cleanPage(q.page)})`); if (q.comment) out.push(``, q.comment); if ((q.tags || []).length) out.push(``, `Étiquettes : ${q.tags.join(", ")}`); }
     }
-    if ((b.notes || []).length) { out.push(``, `### Notes`, ``); for (const n of b.notes) out.push(`- ${String(n.text).replace(/\n/g, " ")}${n.page ? ` (p. ${cleanPage(n.page)})` : ""}`); }
+    if ((b.notes || []).length) { out.push(``, `### Notes`, ``); for (const n of b.notes) out.push(`- ${String(n.text).replace(/\n/g, " ")}${n.page ? ` (p. ${cleanPage(n.page)})` : ""}${(n.tags || []).length ? ` · ${n.tags.map(t => "#" + t).join(" ")}` : ""}`); }
     if ((b.sources || []).length) { out.push(``, `### Sources externes`, ``); for (const s2 of b.sources) out.push(`- ${s2.label || "Source"}${s2.url ? ` : ${s2.url}` : ""}`); }
     out.push(``, `---`, ``);
   }
@@ -2103,6 +2221,8 @@ function sanitizeBook(raw) {
     if (!x || typeof x !== "object") return null;
     const o = { id: ID_OK.test(String(x.id || "")) ? String(x.id) : newId(), at: str(x.at, 40) };
     for (const [k, n] of keys) o[k] = str(x[k], n);
+    const tg = Array.isArray(x.tags) ? parseThemes(x.tags.filter(v => typeof v === "string").join(",")) : [];
+    if (tg.length) o.tags = tg;
     return o.text ? o : null;
   }).filter(Boolean);
   const strs = (a, n, max) => (Array.isArray(a) ? a : []).filter(v => typeof v === "string").map(v => v.slice(0, n)).slice(0, max);
@@ -2202,6 +2322,110 @@ $("#restore-input").addEventListener("change", async e => {
     <div class="sheet-actions"><button class="btn ghost" data-act="close-actions">Annuler</button><button class="btn primary" data-act="restore-go"${plan.writes.length ? "" : " disabled"}>${n ? `Importer ${plural(n, "fiche")}` : "Rien à importer"}</button></div>`);
 });
 
+
+/* ---------- étiquettes ---------- */
+const tagsOf = it => Array.isArray(it && it.tags) ? it.tags.filter(t => typeof t === "string" && t) : [];
+const tagsHTML = it => { const t = tagsOf(it); return t.length ? `<ul class="tagrow">${t.map(x => `<li><button class="tag" type="button" data-jtag="${esc(x)}" aria-label="Voir l'étiquette ${esc(x)} dans le journal">${esc(x)}</button></li>`).join("")}</ul>` : ""; };
+function allTags() {
+  const m = new Map();
+  for (const b of S.books.values()) for (const k of ["quotes", "notes"]) for (const it of (b[k] || [])) for (const t of tagsOf(it)) m.set(t, (m.get(t) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+}
+// Sous le champ Étiquettes, les étiquettes déjà utilisées : un toucher les ajoute.
+function renderTagPick() {
+  const tags = allTags().slice(0, 14).map(([t]) => t);
+  for (const box of document.querySelectorAll("[data-tags-for]")) {
+    const cur = parseThemes($("#" + box.dataset.tagsFor).value);
+    const rest = tags.filter(t => !cur.includes(t));
+    box.innerHTML = rest.length ? `<span class="help">Vos étiquettes :</span>${rest.map(t => `<button class="tag" type="button" data-tag-add="${esc(t)}">${esc(t)}</button>`).join("")}` : "";
+  }
+}
+function addTagTo(fieldId, tag) {
+  const f = $("#" + fieldId); if (!f) return;
+  const cur = parseThemes(f.value);
+  if (!cur.includes(tag)) cur.push(tag);
+  f.value = cur.join(", ");
+  f.dispatchEvent(new Event("input", { bubbles: true }));
+  renderTagPick();
+}
+document.addEventListener("input", e => { if (e.target && (e.target.id === "q-tags" || e.target.id === "n-tags")) renderTagPick(); });
+
+/* ---------- journal ---------- */
+function journalEntries() {
+  const out = [];
+  for (const [id, b] of S.books) for (const k of ["quotes", "notes"]) for (const it of (b[k] || [])) out.push({ id, b, kind: k, it });
+  return out.sort((x, y) => String(y.it.at || "").localeCompare(String(x.it.at || "")));
+}
+function renderJournal() {
+  const all = journalEntries();
+  const nq = all.filter(e => e.kind === "quotes").length, nn = all.length - nq;
+  $("#journal-tally").textContent = S.ready ? `${plural(nq, "citation")} · ${plural(nn, "note")} · ${plural(S.books.size, "ouvrage")}` : "Ouverture de votre cahier…";
+  $("#jc-all").textContent = String(all.length); $("#jc-quotes").textContent = String(nq); $("#jc-notes").textContent = String(nn);
+  for (const el of document.querySelectorAll("[data-jkind]")) el.setAttribute("aria-pressed", String(el.dataset.jkind === S.jKind));
+  const tags = allTags();
+  if (S.jTag && !tags.some(([t]) => t === S.jTag)) S.jTag = "";
+  $("#j-tags").innerHTML = tags.length ? tags.map(([t, n]) => `<button class="fchip" data-jtag="${esc(t)}" aria-pressed="${S.jTag === t}">#${esc(t)}<span class="n">${n}</span></button>`).join("") : "";
+  $("#j-tags").hidden = !tags.length;
+  if ($("#j-search").value !== S.jQuery && document.activeElement !== $("#j-search")) $("#j-search").value = S.jQuery;
+  $("#j-toolbar").hidden = !all.length;
+  const box = $("#journal-list");
+  if (!S.ready) { box.innerHTML = ""; return; }
+  if (!all.length) {
+    box.innerHTML = `<div class="empty"><h2>Votre journal est vide</h2><p>Chaque citation et chaque note que vous ajoutez à un livre apparaît ici, de la plus récente à la plus ancienne, comme les pages d'un carnet. Ajoutez des étiquettes pour les retrouver par sujet.</p></div>`;
+    return;
+  }
+  const q = norm(S.jQuery);
+  const vis = all.filter(e => (S.jKind === "all" || e.kind === S.jKind)
+    && (!S.jTag || tagsOf(e.it).includes(S.jTag))
+    && (!q || norm([e.it.text, e.it.comment, tagsOf(e.it).join(" "), e.b.title, e.b.author].join(" ")).includes(q)));
+  if (!vis.length) { box.innerHTML = `<p class="loading">Rien ne correspond${S.jTag ? ` à l'étiquette « ${esc(S.jTag)} »` : ""}${q ? " à cette recherche" : ""}.</p>`; return; }
+  let html = "", month = "";
+  for (const e of vis.slice(0, 400)) {
+    const d = new Date(e.it.at || 0), m = isNaN(d) || !e.it.at ? "Sans date" : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    if (m !== month) { html += `${month ? "</ol>" : ""}<h2 class="j-month">${esc(m.charAt(0).toUpperCase() + m.slice(1))}</h2><ol class="j-list">`; month = m; }
+    const it = e.it, page = it.page ? ` · p. ${esc(cleanPage(it.page))}` : "";
+    html += `<li class="j-item">
+      <p class="j-kind"><b>${e.kind === "quotes" ? "Citation" : "Note"}</b> · ${esc(fmtDate(it.at))}${page}</p>
+      ${e.kind === "quotes" ? `<blockquote><span class="hl">${esc(it.text)}</span></blockquote>${it.comment ? `<p class="q-comment">${esc(it.comment)}</p>` : ""}` : `<p class="text">${esc(it.text)}</p>`}
+      ${tagsHTML(it)}
+      <div class="j-foot"><button class="j-book" data-open="${esc(e.id)}">${esc(e.b.title)}${e.b.author ? `, ${esc(lastName(e.b.author))}` : ""}</button><button class="icon-btn bare" data-jedit="${esc(e.id)}|${e.kind}|${esc(it.id)}" aria-label="Modifier">${ICON.pencil}</button></div>
+    </li>`;
+  }
+  box.innerHTML = html + "</ol>" + (vis.length > 400 ? `<p class="loading">Les 400 plus récentes sont affichées : affinez la recherche pour voir les autres.</p>` : "");
+}
+
+/* ---------- apparence ---------- */
+const themePref = () => { const v = LS.get("cahier.theme"); return v === "paper" || v === "auto" ? v : "walnut"; };
+function applyTheme() {
+  const p = themePref();
+  let light = p === "paper";
+  try { if (p === "auto") light = window.matchMedia("(prefers-color-scheme: light)").matches; } catch (_) {}
+  document.documentElement.setAttribute("data-theme", light ? "paper" : "walnut");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", light ? "#EFE6D4" : "#160F0B");
+}
+function setThemePref(p) { LS.set("cahier.theme", p); applyTheme(); toast(p === "paper" ? "Mode papier." : p === "auto" ? "L'apparence suit celle du téléphone." : "Mode noyer."); }
+try { window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (themePref() === "auto") applyTheme(); }); } catch (_) {}
+
+/* ---------- sauvegarde rappelée ---------- */
+const daysSince = iso => { const t = Date.parse(iso || ""); return isNaN(t) ? Infinity : Math.floor((Date.now() - t) / 86400000); };
+function backupNudgeHTML() {
+  const last = LS.get("cahier.lastBackup"), snooze = LS.get("cahier.backupSnooze");
+  if (daysSince(snooze) < 3) return "";
+  let entries = 0, oldest = "";
+  for (const b of S.books.values()) for (const k of KINDS) for (const it of (b[k] || [])) { entries++; if (it.at && (!oldest || it.at < oldest)) oldest = it.at; }
+  const changedSince = last ? [...S.books.values()].some(b => String(b.updatedAt || "") > last) : true;
+  if (!changedSince) return "";
+  if (last && daysSince(last) < 7) return "";
+  if (!last && entries < 3 && daysSince(oldest || new Date().toISOString()) < 2) return ""; // laisser le temps de commencer
+  const msg = last ? `Dernière sauvegarde il y a ${plural(daysSince(last), "jour")}, et vous avez écrit depuis.` : `Votre cahier n'a encore jamais été sauvegardé.`;
+  return `<div class="backup-nudge" role="status"><p><strong>${esc(msg)}</strong> Une sauvegarde est un petit fichier à garder ailleurs (Drive, mail) : c'est ce qui protège vos fiches si le téléphone est perdu.</p>
+    <div class="set-actions"><button class="btn primary small" data-act="backup">Sauvegarder maintenant</button><button class="link" data-act="backup-later">Plus tard</button></div></div>`;
+}
+async function doBackup() {
+  const ok = await saveFile(`Cahier de lecture - sauvegarde ${todayISO()}.json`, backupData, "download");
+  if (ok) { LS.set("cahier.lastBackup", new Date().toISOString()); LS.del("cahier.backupSnooze"); renderAll(); }
+}
 /* ---------- menus ---------- */
 const sheetItem = (act, label, sub, cls) => `<button class="sheet-item${cls ? " " + cls : ""}" data-act="${act}"><span>${esc(label)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</span></button>`;
 function openActions(html) { $("#actions-box").innerHTML = html; openModal("#m-actions"); }
@@ -2279,6 +2503,7 @@ function copyFrom(btn, node, label) {
 
 /* ---------- événements ---------- */
 $("#search").addEventListener("input", e => { S.query = e.target.value; renderHome(); });
+$("#j-search").addEventListener("input", e => { S.jQuery = e.target.value; renderJournal(); });
 $("#sort").addEventListener("change", e => { S.sort = SORTS[e.target.value] ? e.target.value : "recent"; LS.set("cahier.sort", S.sort); renderHome(); });
 $("#m-actions").addEventListener("click", e => { if (e.target === e.currentTarget) closeActions(); });
 document.addEventListener("keydown", e => {
@@ -2302,7 +2527,7 @@ $(".tabs").addEventListener("keydown", e => {
 });
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-open],[data-act],[data-status],[data-theme-open],[data-edit],[data-del],[data-kw],[data-tab],[data-nav],[data-compose],[data-set-status],[data-layout],[data-cover-pick]");
+  const el = e.target.closest("[data-open],[data-act],[data-status],[data-theme-open],[data-edit],[data-del],[data-kw],[data-tab],[data-nav],[data-compose],[data-set-status],[data-layout],[data-cover-pick],[data-jkind],[data-jtag],[data-jedit],[data-tag-add],[data-theme-pref]");
   if (!el) return;
   if (el.dataset.open) { closeActions(); if (S.composer) closeComposer(); openBook(el.dataset.open); return; }
   if (el.dataset.nav) { go(el.dataset.nav); return; }
@@ -2313,6 +2538,11 @@ document.addEventListener("click", e => {
   if (el.dataset.tab) { S.tab = el.dataset.tab; renderBook(); return; }
   if (el.dataset.edit) { const [k, id] = el.dataset.edit.split(":"); openComposer(k, S.current, id); return; }
   if (el.dataset.del) { const [k, id] = el.dataset.del.split(":"); armOrRun(el, () => deleteItem(k, id)); return; }
+  if (el.dataset.jkind) { S.jKind = el.dataset.jkind; renderJournal(); return; }
+  if (el.dataset.jtag !== undefined) { S.jTag = S.jTag === el.dataset.jtag ? "" : el.dataset.jtag; if (S.view !== "journal") { if (S.composer) closeComposer(); go("journal"); } else renderJournal(); return; }
+  if (el.dataset.jedit) { const [bid, k, iid] = el.dataset.jedit.split("|"); openComposer(k, bid, iid); return; }
+  if (el.dataset.tagAdd) { addTagTo(el.closest("[data-tags-for]").dataset.tagsFor, el.dataset.tagAdd); return; }
+  if (el.dataset.themePref) { setThemePref(el.dataset.themePref); renderSettings(); return; }
   if (el.dataset.layout) { S.layout = el.dataset.layout === "shelf" ? "shelf" : "cards"; LS.set("cahier.layout", S.layout); renderHome(); return; }
   if (el.dataset.coverPick !== undefined) { const c = S.coverCands[+el.dataset.coverPick]; if (c) setCover({ url: c.url, source: c.source }); return; }
   switch (el.dataset.act) {
@@ -2344,7 +2574,8 @@ document.addEventListener("click", e => {
       break;
     }
     case "export": closeActions(); saveFile("cahier-de-lecture.md", toMarkdown, "share"); break;
-    case "backup": closeActions(); saveFile(`Cahier de lecture - sauvegarde ${todayISO()}.json`, backupData, "download"); break;
+    case "backup": closeActions(); doBackup(); break;
+    case "backup-later": LS.set("cahier.backupSnooze", new Date().toISOString()); renderHome(); break;
     case "restore-go": runRestore(); break;
     case "del-book": {
       const id = S.current;
