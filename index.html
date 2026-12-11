@@ -471,6 +471,24 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 .idea-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px}
 .idea-row .link{display:inline-flex;align-items:center;min-height:44px}
 .cover-wait{display:flex;align-items:center;gap:.6rem}
+
+/* ---------- dictée ---------- */
+/* Un micro dans le coin de chaque champ d'écriture : on lit à voix haute, le texte s'ajoute à la fin du champ. */
+.dict{position:relative;display:block;min-width:0}
+.dict textarea{padding-bottom:3.4rem}
+.dict input{padding-right:3.2rem}
+.mic{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:50%;border:1px solid var(--field);background:var(--card);color:var(--brass);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.dict input + .mic{bottom:auto;top:50%;transform:translateY(-50%);width:38px;height:38px}
+.mic svg{width:21px;height:21px}
+.mic:hover{border-color:var(--brass)}
+.mic[aria-pressed="true"]{background:var(--leather-hi);border-color:var(--brass);color:var(--ink)}
+.mic[aria-pressed="true"]::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--brass);animation:micPulse 1.4s ease-out infinite}
+@keyframes micPulse{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+.dict-status{margin:-4px 0 0;font-size:var(--s-sm);color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.dict-status:empty{display:none}
+.dict-status .tag{font-family:var(--f-sc);font-size:var(--s-xs);letter-spacing:.05em;color:var(--brass)}
+.dict-status .live{font-family:var(--f-read);font-style:italic;color:var(--ink);overflow-wrap:anywhere}
+.dict-status .err{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -794,7 +812,7 @@ details.excerpt .text{margin-top:.4rem;font-size:var(--s-sm)}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 
 /* ---------- utilitaires ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -2926,6 +2944,192 @@ document.addEventListener("click", e => {
 boot();
 })();
 </script>
+<script>
+/* ---------- dictée : un micro par champ (reconnaissance vocale du navigateur) ---------- */
+(() => {
+"use strict";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) return; // navigateur sans dictée : on garde le clavier, et son propre micro
+
+const TARGETS = {
+  "q-text": "la citation", "q-comment": "le commentaire", "n-text": "la note",
+  "s-label": "l'origine", "s-text": "l'extrait", "idea-text": "l'idée maîtresse", "theme-text": "la synthèse du thème"
+};
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* --- ponctuation dite à voix haute --- */
+const NB = " ";
+const W = src => new RegExp(`(?<!\\p{L})(?:${src})(?!\\p{L})`, "giu");
+const SAYS = [
+  [W("point à la ligne"), ".\n"],
+  [W("nouveau paragraphe"), "\n\n"],
+  [W("[àa] la ligne"), "\n"],
+  [W("points? d['’ ]?interrogation"), "?"],
+  [W("points? d['’ ]?exclamation"), "!"],
+  [W("points de suspension"), "…"],
+  [W("point[- ]virgule"), ";"],
+  [W("deux[- ]points"), ":"],
+  [W("virgule"), ","],
+  [W("(?:ouvre[zr]?|ouvrir) (?:les )?guillemets"), "«"],
+  [W("(?:ferme[zr]?|fermer) (?:les )?guillemets"), "»"],
+  [W("(?:ouvre[zr]?|ouvrir) (?:la )?parenthèse"), "("],
+  [W("(?:ferme[zr]?|fermer) (?:la )?parenthèse"), ")"],
+  [/\s+point\s*$/iu, "."]
+];
+function punctuate(t) {
+  let s = " " + t + " ";
+  for (const [re, rep] of SAYS) s = s.replace(re, rep);
+  s = s.replace(/[ \t]*\n[ \t]*/g, "\n")
+       .replace(/[ \t]+([,.…)])/g, "$1")
+       .replace(/[ \t ]*([;:?!»])/g, NB + "$1")
+       .replace(/«[ \t ]*/g, "«" + NB)
+       .replace(/\([ \t]+/g, "(")
+       .replace(/([,;:?!.…])(?=[^\s\d»),.])/g, "$1 ")
+       .replace(/[ \t]{2,}/g, " ");
+  s = s.replace(/([.?!…][ \u00A0]+|\n[ \t]*)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+  return s.replace(/^ +| +$/g, "");
+}
+const capAfter = /(^|[.?!…]\s*|\n\s*)$/;
+function capFirst(s) { return s.replace(/^(\s*[«(]?\s*)(\p{Ll})/u, (m, a, b) => a + b.toUpperCase()); }
+
+/* --- un micro par champ --- */
+const D = { active: null, rec: null, live: "", lastResult: 0, quickEnds: 0, startedAt: 0, idle: null };
+
+function enhance(field) {
+  if (!field || field.dataset.dict) return;
+  field.dataset.dict = "1";
+  const wrap = document.createElement("div");
+  wrap.className = "dict";
+  field.parentNode.insertBefore(wrap, field);
+  wrap.appendChild(field);
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "mic";
+  btn.setAttribute("aria-pressed", "false");
+  btn.setAttribute("aria-label", "Dicter " + (TARGETS[field.id] || "ce texte"));
+  btn.innerHTML = MIC;
+  wrap.appendChild(btn);
+  const status = document.createElement("p");
+  status.className = "dict-status"; status.setAttribute("aria-live", "polite");
+  (wrap.closest(".row") || wrap).insertAdjacentElement("afterend", status);
+  field._dict = { btn, status };
+  btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); toggle(field); });
+}
+function scan(root) {
+  for (const id of Object.keys(TARGETS)) { const f = document.getElementById(id); if (f) enhance(f); }
+}
+scan();
+new MutationObserver(() => {
+  scan();
+  // Le champ dicté a disparu (fiche fermée, enregistrement) : on coupe le micro.
+  if (D.active && !document.contains(D.active)) stop(true);
+}).observe(document.body, { childList: true, subtree: true });
+
+function setStatus(field, html) { if (field && field._dict) field._dict.status.innerHTML = html || ""; }
+function draw() {
+  for (const id of Object.keys(TARGETS)) {
+    const f = document.getElementById(id);
+    if (!f || !f._dict) continue;
+    const on = D.active === f;
+    f._dict.btn.setAttribute("aria-pressed", on ? "true" : "false");
+    f._dict.btn.innerHTML = on ? STOP : MIC;
+    f._dict.btn.setAttribute("aria-label", (on ? "Arrêter la dictée de " : "Dicter ") + (TARGETS[id] || "ce texte"));
+  }
+}
+
+function toggle(field) {
+  if (D.active === field) { stop(); return; }
+  if (D.active) stop(true);
+  D.active = field; D.quickEnds = 0; D.lastResult = Date.now();
+  setStatus(field, '<span class="tag">Écoute…</span>');
+  draw();
+  try { field.focus({ preventScroll: true }); } catch (_) {}
+  listen();
+  clearInterval(D.idle);
+  // Au bout de 40 secondes de silence, le micro se coupe tout seul.
+  D.idle = setInterval(() => { if (D.active && Date.now() - D.lastResult > 40000) { const f = D.active; stop(); setStatus(f, "Micro coupé après un long silence."); } }, 2000);
+}
+function listen() {
+  const field = D.active;
+  if (!field) return;
+  const rec = new SR();
+  rec.lang = "fr-FR";
+  rec.interimResults = true;
+  rec.continuous = false; // une phrase à la fois : évite les doublons de Chrome sur Android
+  rec.maxAlternatives = 1;
+  D.rec = rec; D.live = ""; D.startedAt = Date.now();
+  rec.onresult = e => {
+    if (D.rec !== rec || D.active !== field) return;
+    let interim = "", fin = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript;
+    }
+    D.lastResult = Date.now(); D.quickEnds = 0;
+    if (fin.trim()) { append(field, fin); interim = ""; }
+    D.live = interim;
+    setStatus(field, interim ? `<span class="tag">Écoute…</span><span class="live">${esc(interim)}</span>` : '<span class="tag">Écoute…</span>');
+  };
+  rec.onerror = e => {
+    if (D.rec !== rec) return;
+    const c = e.error;
+    if (c === "no-speech" || c === "aborted") return; // on relance à la fin
+    const msg = c === "not-allowed" || c === "service-not-allowed"
+      ? "Micro refusé : autorisez-le pour ce site dans les réglages de Chrome (icône à gauche de l'adresse)."
+      : c === "network" ? "La dictée demande une connexion internet : le texte se tape au clavier en attendant."
+      : c === "audio-capture" ? "Aucun micro disponible. Vérifiez qu'une autre application ne l'utilise pas."
+      : c === "language-not-supported" ? "La dictée en français n'est pas disponible dans ce navigateur."
+      : "La dictée s'est interrompue. Touchez le micro pour reprendre.";
+    const f = D.active; stop(true); setStatus(f, `<span class="err">${esc(msg)}</span>`);
+  };
+  rec.onend = () => {
+    if (D.rec !== rec) return;
+    if (D.live.trim() && D.active === field) append(field, D.live); // dernier mot non confirmé
+    D.live = "";
+    if (D.active !== field) return;
+    // Fin de phrase : on relance tant que le lecteur n'a pas arrêté.
+    if (Date.now() - D.startedAt < 400) D.quickEnds++;
+    if (D.quickEnds >= 3) { stop(true); setStatus(field, '<span class="err">Le micro ne répond pas. Touchez-le pour réessayer.</span>'); return; }
+    try { listen(); } catch (_) { stop(true); }
+  };
+  try { rec.start(); } catch (_) { setTimeout(() => { if (D.rec === rec) { try { rec.start(); } catch (__) { stop(true); } } }, 250); }
+}
+function stop(silent) {
+  const rec = D.rec, f = D.active;
+  D.active = null; D.rec = null;
+  clearInterval(D.idle);
+  if (rec) {
+    if (D.live.trim() && f && document.contains(f)) append(f, D.live);
+    D.live = "";
+    try { rec.stop(); } catch (_) {}
+  }
+  if (f) setStatus(f, "");
+  draw();
+}
+
+function append(field, raw) {
+  let piece = punctuate(raw.trim());
+  if (!piece) return;
+  const v = field.value;
+  if (!v.trim() || capAfter.test(v)) piece = capFirst(piece);
+  let sep = "";
+  if (v && !/\s$/.test(v) && !/^[,.;:?!…)»\n ]/.test(piece)) sep = " ";
+  field.value = v + sep + piece;
+  field.dispatchEvent(new Event("input", { bubbles: true })); // brouillon et hauteur du champ
+  try { field.scrollTop = field.scrollHeight; } catch (_) {}
+}
+
+// Fenêtre d'écriture fermée ou application mise en arrière-plan : on coupe le micro.
+const compose = document.getElementById("m-compose");
+if (compose) new MutationObserver(() => { if (compose.hidden && D.active && compose.contains(D.active)) stop(true); })
+  .observe(compose, { attributes: true, attributeFilter: ["hidden"] });
+document.addEventListener("visibilitychange", () => { if (document.hidden && D.active) stop(true); });
+// Toucher « Ajouter » ou « Enregistrer » pendant la dictée : on garde les derniers mots avant l'envoi.
+document.addEventListener("submit", () => { if (D.active) stop(true); }, true);
+})();
+</script>
+
 
 </body>
 </html>

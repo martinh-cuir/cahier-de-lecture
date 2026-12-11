@@ -86,6 +86,20 @@ Sur la fiche d'un livre, **Ajouter une couverture** (ou menu **⋯**, **Couvertu
 Sans couverture, le livre garde sa reliure dessinée. Les couvertures restent visibles hors ligne,
 et les photos et images ajoutées partent dans la sauvegarde du cahier (environ 50 Ko chacune).
 
+## Dicter ses citations et ses notes
+
+Chaque champ d'écriture (citation, commentaire, note, source, idée maîtresse, synthèse d'un thème)
+porte un **micro** dans son coin. Touchez-le, lisez à voix haute : le texte s'ajoute à la fin du champ,
+avec un aperçu sous le champ pendant que vous parlez. Touchez à nouveau pour arrêter.
+
+- La ponctuation se dit : « virgule », « point », « point d'interrogation », « deux points »,
+  « ouvrez les guillemets », « fermez les guillemets », « à la ligne », « nouveau paragraphe ».
+- La première fois, Chrome demande l'autorisation d'utiliser le micro.
+- La dictée passe par la reconnaissance vocale du navigateur : elle demande en général du réseau,
+  et le texte reste tel qu'il a été reconnu. Relisez avant d'enregistrer.
+- Le micro se coupe seul après 40 secondes de silence, quand la fenêtre se ferme ou quand l'application passe en arrière-plan.
+- Sans micro affiché (navigateur sans dictée), le micro du clavier du téléphone fonctionne aussi.
+
 ## Hors ligne
 
 - Tout ce que vous écrivez est enregistré dans le téléphone, avec ou sans réseau.
